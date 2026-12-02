@@ -9,6 +9,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Lupinos">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Liga Lupinos</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 3 58 12v20c0 15-11 25-26 29C17 57 6 47 6 32V12z' fill='%230b5d2a' stroke='%23f2c230' stroke-width='4'/%3E%3Ctext x='32' y='42' font-size='24' text-anchor='middle' fill='%23f2c230' font-family='Arial' font-weight='bold'%3ELL%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -426,7 +428,7 @@ body.navidad .titulo span{color:#ffd23f}
    Si la dejas vacía, la web funciona en MODO DEMO con datos inventados.
    ════════════════════════════════════════════════════════════════ */
 /* Versión de la web: se cambia en cada publicación para avisar a quien la tenga abierta */
-const VERSION_WEB = '2026-11-27.1';
+const VERSION_WEB = '2026-12-02.1';
 
 const CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbxPNhiGb1QmM8r4mE39duL-4vkygd9sFyTYEQYbkWsTMGD_r-_LLzyg0YTE3jLGbayqFA/exec'
@@ -615,14 +617,15 @@ function pedirPinPropio(alTerminar) {
     if (!/^\d{4}$/.test(p1)) return toast('El PIN nuevo debe tener 4 cifras', true);
     if (p1 !== p2) return toast('Los dos PIN no coinciden', true);
     conCarga($('#pp-ok'), async () => {
-      await api('editarPerfil', { jugadorId: S.sesion.id, pin: S.sesion.pin, nuevoPin: p1 });
-      S.sesion.pin = p1; guardarSesion();
+      const r = await api('editarPerfil', { jugadorId: S.sesion.id, sesion: S.sesion.sesion, nuevoPin: p1 });
+      if (r.sesion) S.sesion.sesion = r.sesion;
+      guardarSesion();
       toast('PIN cambiado. ¡Que no se te olvide!');
       seguir();
     });
   };
   $('#pp-mantener').onclick = () => conCarga($('#pp-mantener'), async () => {
-    await api('editarPerfil', { jugadorId: S.sesion.id, pin: S.sesion.pin, mantenerPin: true });
+    await api('editarPerfil', { jugadorId: S.sesion.id, sesion: S.sesion.sesion, mantenerPin: true });
     seguir();
   });
 }
@@ -691,10 +694,10 @@ function formPerfil(tipo) {
       cambios.nuevoPin = p1;
     }
     await conCarga($('#mi-guardar'), async () => {
-      const r = await api('editarPerfil', Object.assign({ jugadorId: S.sesion.id, pin: S.sesion.pin }, cambios));
+      const r = await api('editarPerfil', Object.assign({ jugadorId: S.sesion.id, sesion: S.sesion.sesion }, cambios));
       const recordar = !!almacen.get('lupinos_sesion');
       S.sesion.nombre = r.nombre;
-      if (cambios.nuevoPin) S.sesion.pin = cambios.nuevoPin;
+      if (r.sesion) S.sesion.sesion = r.sesion;
       almacen.set('lupinos_sesion', S.sesion, !recordar);
       pintarCabecera();
       toast(cambios.nuevoPin ? 'PIN cambiado. ¡Que no se te olvide!' : 'Nombre del equipo cambiado');
@@ -980,7 +983,7 @@ function abrirRellenar() {
   const aviso = borr ? (enviada ? '📝 Estás viendo tu borrador. Hasta que lo confirmes sigue valiendo la quiniela que enviaste.' : '📝 Tienes un borrador a medias. Nadie lo ve y no cuenta hasta que lo confirmes con los 15 marcados.') : '';
   formularioPronostico(j, borr || enviada || null, 'Jornada ' + j.numero, async (valores, boton) => {
     await conCarga(boton, async () => {
-      await api('guardarPronostico', { jugadorId: S.sesion.id, pin: S.sesion.pin, jornada: j.numero, signos: valores });
+      await api('guardarPronostico', { jugadorId: S.sesion.id, sesion: S.sesion.sesion, jornada: j.numero, signos: valores });
       S.propios[j.numero] = valores.slice();
       delete S.borradores[j.numero];
       cerrarModal();
@@ -990,7 +993,7 @@ function abrirRellenar() {
   }, {
     aviso,
     alBorrador: (valores, boton) => conCarga(boton, async () => {
-      await api('guardarPronostico', { jugadorId: S.sesion.id, pin: S.sesion.pin, jornada: j.numero, signos: valores, borrador: true });
+      await api('guardarPronostico', { jugadorId: S.sesion.id, sesion: S.sesion.sesion, jornada: j.numero, signos: valores, borrador: true });
       S.borradores[j.numero] = valores.slice();
       cerrarModal();
       toast('📝 Borrador guardado. Recuerda confirmarla antes del cierre');
@@ -1014,7 +1017,7 @@ function abrirLogin(alEntrar) {
     if (!/^\d{4}$/.test(pin)) return toast('El PIN son 4 cifras', true);
     await conCarga($('#l-ok'), async () => {
       const r = await api('entrarJugador', { jugadorId: id, pin });
-      S.sesion = { id, pin, nombre: r.jugador.nombre };
+      S.sesion = { id, nombre: r.jugador.nombre, sesion: r.sesion };   // se guarda la llave de sesión, nunca el PIN
       S.propios = r.pronosticos || {};
       S.borradores = r.borradores || {};
       almacen.set('lupinos_sesion', S.sesion, !$('#l-rec').checked);
@@ -1361,7 +1364,7 @@ function adminAjustes() {
     + '<div class="campo"><label>Nombre de la liga</label><input id="c-nombre" value="' + esc(c.nombre) + '"></div>'
     + '<div class="campo"><label>Subtítulo / temporada</label><input id="c-temp" value="' + esc(c.temporada) + '"></div>'
     + '<button class="btn btn-oro" id="c-guardar">💾 Guardar ajustes</button></div>'
-    + '<div class="card"><h3>Contraseña de administrador</h3><div class="campo"><label>Nueva contraseña</label><input type="password" id="c-pass" autocomplete="new-password"></div><button class="btn btn-claro" id="c-cambiar">Cambiar contraseña</button></div>'
+    + '<div class="card"><h3>Contraseña de administrador</h3><div class="campo"><label>Nueva contraseña (mínimo 12 caracteres)</label><input type="password" id="c-pass" autocomplete="new-password" minlength="12"></div><button class="btn btn-claro" id="c-cambiar">Cambiar contraseña</button></div>'
     + tarjetaArchivar()
     + '<div class="card"><h3>Importar jornadas históricas</h3><p class="muted">Pega aquí el texto de importación (formato JSON). Las jornadas con el mismo número se sustituyen.</p>'
     + '<div class="campo"><textarea id="c-import" rows="6" placeholder=\'{"jornadas":[...]}\'></textarea></div>'
@@ -1564,7 +1567,7 @@ function enlazarAdmin() {
       const r = await api('importar', { token: S.admin, datos });
       await recargarAdmin(); render(); toast('Importadas ' + r.jornadas + ' jornadas (' + r.jugadoresNuevos + ' jugadores nuevos)');
     });
-    $('#c-salir').onclick = () => { S.admin = null; S.adminDatos = null; almacen.del('lupinos_admin', true); render(); };
+    $('#c-salir').onclick = () => { api('adminSalir', { token: S.admin }).catch(() => {}); S.admin = null; S.adminDatos = null; almacen.del('lupinos_admin', true); render(); };
   }
   if (tab === 'registro') {
     const cargar = () => api('registro', { token: S.admin }).then(lista => {
@@ -1949,20 +1952,21 @@ function demoApi(accion, p) {
       ahora: ahora.toISOString()
     });
   };
-  const jug = (id, pin) => { const g = DB.jugadores.find(x => x.id === id && x.activo); if (!g) throw new Error('Jugador no encontrado.'); if (g.pin !== pin) throw new Error('PIN incorrecto. (En la demo todos tienen 1234)'); return g; };
+  const jug = (id, pin, ses) => { const g = DB.jugadores.find(x => x.id === id && x.activo); if (!g) throw new Error('Jugador no encontrado.'); if (ses && ses === 'demo-' + g.id + '-' + g.pin) return g; if (!pin) throw new Error('Tu sesión ha caducado. Vuelve a entrar con tu PIN.'); if (g.pin !== pin) throw new Error('PIN incorrecto. (En la demo todos tienen 1234)'); return g; };
   const adm = () => { if (p.token !== 'demo-token') throw new Error('Sesión de administrador caducada.'); };
   const jor = n => { const j = DB.jornadas.find(x => x.numero === Number(n)); if (!j) throw new Error('Esa jornada no existe.'); return j; };
   return espera(250).then(() => {
     switch (accion) {
       case 'datos': return vista(false);
-      case 'entrarJugador': { const g = jug(p.jugadorId, p.pin); const pr = {}; DB.jornadas.forEach(j => { if (j.pronosticos[g.id]) pr[j.numero] = j.pronosticos[g.id]; }); const bo = {}; Object.keys(DB.borradores || {}).forEach(k => { const [n, id] = k.split('_'); if (id === g.id) bo[n] = DB.borradores[k]; }); return copia({ jugador: { id: g.id, nombre: g.nombre }, pronosticos: pr, borradores: bo, cambiarPin: !g.pinOk }); }
-      case 'guardarPronostico': { const g = jug(p.jugadorId, p.pin); const j = jor(p.jornada); if (j.anulada) throw new Error('Esta jornada no se juega.'); if (new Date(j.cierre) <= new Date()) throw new Error('La jornada ya está cerrada.'); if (p.borrador) { DB.borradores = DB.borradores || {}; DB.borradores[j.numero + '_' + g.id] = p.signos.slice(); return { borrador: true }; } j.pronosticos[g.id] = p.signos; if (DB.borradores) delete DB.borradores[j.numero + '_' + g.id]; log('Pronóstico', j.numero, g.nombre, p.signos.join(' '), g.nombre); return { guardado: true }; }
-      case 'editarPerfil': { const g = jug(p.jugadorId, p.pin);
+      case 'entrarJugador': { const g = jug(p.jugadorId, p.pin, p.sesion); const pr = {}; DB.jornadas.forEach(j => { if (j.pronosticos[g.id]) pr[j.numero] = j.pronosticos[g.id]; }); const bo = {}; Object.keys(DB.borradores || {}).forEach(k => { const [n, id] = k.split('_'); if (id === g.id) bo[n] = DB.borradores[k]; }); return copia({ jugador: { id: g.id, nombre: g.nombre }, pronosticos: pr, borradores: bo, cambiarPin: !g.pinOk, sesion: 'demo-' + g.id + '-' + g.pin }); }
+      case 'guardarPronostico': { const g = jug(p.jugadorId, p.pin, p.sesion); const j = jor(p.jornada); if (j.anulada) throw new Error('Esta jornada no se juega.'); if (new Date(j.cierre) <= new Date()) throw new Error('La jornada ya está cerrada.'); if (p.borrador) { DB.borradores = DB.borradores || {}; DB.borradores[j.numero + '_' + g.id] = p.signos.slice(); return { borrador: true }; } j.pronosticos[g.id] = p.signos; if (DB.borradores) delete DB.borradores[j.numero + '_' + g.id]; log('Pronóstico', j.numero, g.nombre, p.signos.join(' '), g.nombre); return { guardado: true }; }
+      case 'editarPerfil': { const g = jug(p.jugadorId, p.pin, p.sesion);
         if (p.mantenerPin) { g.pinOk = true; return { nombre: g.nombre }; }
         if (p.nuevoNombre !== undefined) { const n = String(p.nuevoNombre).trim(); if (!n) throw new Error('Pon un nombre de equipo.'); if (DB.jugadores.some(x => x.id !== g.id && x.nombre.toLowerCase() === n.toLowerCase())) throw new Error('Ya hay un equipo con ese nombre.'); g.nombre = n; }
         if (p.nuevoPin !== undefined) { if (!/^\d{4}$/.test(p.nuevoPin)) throw new Error('El PIN nuevo debe tener 4 cifras.'); g.pin = p.nuevoPin; g.pinOk = true; }
-        log('Jugador', '', g.nombre, 'cambió sus datos', g.nombre); return { nombre: g.nombre }; }
+        log('Jugador', '', g.nombre, 'cambió sus datos', g.nombre); return { nombre: g.nombre, sesion: p.nuevoPin ? 'demo-' + g.id + '-' + g.pin : undefined }; }
       case 'adminLogin': if (p.password !== DB.admin) throw new Error('Contraseña incorrecta.'); return { token: 'demo-token' };
+      case 'adminSalir': return { ok: true };
       case 'adminDatos': adm(); return vista(true);
       case 'guardarJugador': { adm(); const d = p.jugador; if (!d.nombre) throw new Error('El nombre es obligatorio.'); if (d.pin && !/^\d{4}$/.test(d.pin)) throw new Error('El PIN debe tener 4 cifras.');
         if (d.id) { const g = DB.jugadores.find(x => x.id === d.id); Object.assign(g, { nombre: d.nombre, columna: d.columna, activo: d.activo }); if (d.pin) { g.pin = d.pin; g.pinOk = false; } }
@@ -2017,7 +2021,7 @@ function demoApi(accion, p) {
       case 'cargarBoleto': adm(); throw new Error('En el modo demo no se consulta la web. Usa "Pegar lista".');
       case 'guardarPronosticoAdmin': { adm(); const j = jor(p.numero); const g = DB.jugadores.find(x => x.id === p.jugadorId); if (p.borrar) delete j.pronosticos[p.jugadorId]; else j.pronosticos[p.jugadorId] = p.signos; log('Pronóstico', j.numero, g.nombre, p.borrar ? 'borrado' : p.signos.join(' '), 'admin'); return { ok: true }; }
       case 'guardarConfig': adm(); Object.assign(DB.config, p.config); return { ok: true };
-      case 'cambiarContrasena': adm(); if ((p.nueva || '').length < 6) throw new Error('La contraseña debe tener al menos 6 caracteres.'); DB.admin = p.nueva; return { ok: true };
+      case 'cambiarContrasena': adm(); if ((p.nueva || '').length < 12) throw new Error('La contraseña debe tener al menos 12 caracteres.'); DB.admin = p.nueva; return { ok: true };
       case 'importar': { adm(); const d = p.datos; if (!d || !Array.isArray(d.jornadas)) throw new Error('Formato de importación no válido.'); let nuevos = 0;
         const idDe = n => { let g = DB.jugadores.find(x => x.nombre.toLowerCase() === String(n).toLowerCase()); if (!g) { g = { id: 'd' + Date.now() + nuevos, nombre: n, columna: 0, activo: true, pin: '' }; DB.jugadores.push(g); nuevos++; } return g.id; };
         (d.jugadores || []).forEach(x => { const id = idDe(x.nombre); const g = DB.jugadores.find(y => y.id === id); if (x.columna) g.columna = x.columna; });
@@ -2108,9 +2112,16 @@ function aplicarTemporada() {
   }
   // Recupera los pronósticos propios si había sesión guardada
   if (S.sesion) {
-    api('entrarJugador', { jugadorId: S.sesion.id, pin: S.sesion.pin })
-      .then(r => { S.propios = r.pronosticos || {}; S.borradores = r.borradores || {}; if (S.vista === 'jornada') render(); })
-      .catch(() => { S.sesion = null; almacen.del('lupinos_sesion'); almacen.del('lupinos_sesion', true); pintarCabecera(); });
+    const enLocal = !!almacen.get('lupinos_sesion');
+    api('entrarJugador', { jugadorId: S.sesion.id, sesion: S.sesion.sesion, pin: S.sesion.sesion ? undefined : S.sesion.pin })
+      .then(r => {
+        S.propios = r.pronosticos || {}; S.borradores = r.borradores || {};
+        // Sesiones antiguas guardaban el PIN: se cambia por la llave de sesión y el PIN se borra del navegador
+        S.sesion = { id: S.sesion.id, nombre: r.jugador.nombre, sesion: r.sesion };
+        almacen.set('lupinos_sesion', S.sesion, !enLocal);
+        if (S.vista === 'jornada') render();
+      })
+      .catch(e => { if (/caducad|PIN|no encontrado/i.test(e.message)) { S.sesion = null; almacen.del('lupinos_sesion'); almacen.del('lupinos_sesion', true); pintarCabecera(); render(); } });
   }
   // App instalable: service worker mínimo (solo para poder instalarla; no guarda nada en caché)
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
