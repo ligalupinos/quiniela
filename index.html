@@ -72,6 +72,11 @@ input,select,textarea{font:inherit}
 .noticias{display:flex;flex-direction:column;gap:10px}
 .dx .lg{font-size:9.5px;font-weight:800;background:rgba(255,255,255,.14);color:#fff;border-radius:4px;padding:1px 5px}
 .dx .lg.F{background:rgba(214,98,170,.45)}
+.dx-liga{display:inline-flex;align-items:center;gap:6px;padding:0 4px 0 14px;font-size:10.5px;font-weight:800;letter-spacing:.4px;color:var(--oro)}
+.dx-liga img{height:18px;width:18px;object-fit:contain;background:#fff;border-radius:4px;padding:1px}
+.medios button img{height:16px;width:16px;object-fit:contain;vertical-align:-3px;margin-right:5px}
+.liga-cab{display:flex;align-items:center;gap:10px;margin:2px 0 12px;font-weight:800;font-size:16px;letter-spacing:.3px;color:var(--tinta)}
+.liga-cab img{height:36px;width:36px;object-fit:contain}
 .sub-futbol{display:flex;gap:4px;background:rgba(255,255,255,.12);border-radius:12px;padding:4px;margin:14px 0 12px}
 .sub-futbol button{flex:1;border:0;background:none;border-radius:9px;padding:9px 6px;font-weight:700;font-size:14px;color:#dfe9e2;cursor:pointer}
 .sub-futbol button.activo{background:var(--oro);color:var(--noche)}
@@ -450,7 +455,13 @@ body.navidad .titulo span{color:#ffd23f}
    Si la dejas vacía, la web funciona en MODO DEMO con datos inventados.
    ════════════════════════════════════════════════════════════════ */
 /* Versión de la web: se cambia en cada publicación para avisar a quien la tenga abierta */
-const VERSION_WEB = '2026-12-12.3';
+const VERSION_WEB = '2026-12-12.4';
+const LIGAS_INFO = {
+  '1ª': { nombre: 'LALIGA EA SPORTS', logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/15.png' },
+  '2ª': { nombre: 'LALIGA HYPERMOTION', logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/107.png' },
+  'F': { nombre: 'Liga F Moeve', logo: '' }
+};
+function logoLiga(c) { const i = LIGAS_INFO[c]; return i && i.logo ? '<img src="' + i.logo + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : ''; }
 
 const CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbxPNhiGb1QmM8r4mE39duL-4vkygd9sFyTYEQYbkWsTMGD_r-_LLzyg0YTE3jLGbayqFA/exec'
@@ -1887,7 +1898,8 @@ function vistaResultados() {
   const liga = ligas.some(l => l[0] === S.marcLiga) ? S.marcLiga : '1ª';
   const n = S.marcJor[liga] || null;
   cargarJornadaLiga(liga, n);
-  let h = '<div class="card"><div class="medios">' + ligas.map(l => '<button data-liga="' + esc(l[0]) + '" class="' + (l[0] === liga ? 'activo' : '') + '">' + l[1] + '</button>').join('') + '</div>';
+  let h = '<div class="card"><div class="medios">' + ligas.map(l => '<button data-liga="' + esc(l[0]) + '" class="' + (l[0] === liga ? 'activo' : '') + '">' + logoLiga(l[0]) + l[1] + '</button>').join('') + '</div>';
+  h += '<div class="liga-cab">' + logoLiga(liga) + esc(LIGAS_INFO[liga].nombre) + '</div>';
   const r = S.jorLiga[claveJor(liga, n)];
   if (!r) return h + '<div class="cargando">Buscando la jornada…</div></div>';
   if (r.error || !r.jornada) return h + '<p class="muted">No se han podido cargar los resultados. Prueba en un rato.</p></div>';
@@ -1944,9 +1956,14 @@ function pintarDirecto(r) {
   // Solo los partidos que se están jugando ahora mismo en Primera, Segunda y Liga F
   const vivos = (r && r.partidos || []).filter(p => p.estado === 'in');
   if (!vivos.length) { caja.hidden = true; $('#directo-pista').dataset.html = ''; return; }
-  const items = vivos.map(p => '<span class="dx in"><span class="lg ' + (p.liga === 'F' ? 'F' : '') + '">' + esc(p.liga) + '</span>'
-    + esc(p.local) + ' <span class="mar">' + esc(p.gl) + '-' + esc(p.gv) + '</span> ' + esc(p.visitante)
-    + ' <span class="min">' + esc(minutoDe(p)) + '</span></span>').join('');
+  // Agrupados por liga: logo y nombre oficial de la liga y detrás sus partidos
+  const items = ['1ª', '2ª', 'F'].map(c => {
+    const ps = vivos.filter(p => p.liga === c);
+    if (!ps.length) return '';
+    return '<span class="dx-liga">' + logoLiga(c) + esc((LIGAS_INFO[c] || {}).nombre || c) + '</span>'
+      + ps.map(p => '<span class="dx in">' + esc(p.local) + ' <span class="mar">' + esc(p.gl) + '-' + esc(p.gv) + '</span> ' + esc(p.visitante)
+        + ' <span class="min">' + esc(minutoDe(p)) + '</span></span>').join('');
+  }).join('');
   const pista = $('#directo-pista');
   if (pista.dataset.html !== items) {
     pista.dataset.html = items;
