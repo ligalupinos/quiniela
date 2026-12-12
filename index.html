@@ -447,14 +447,14 @@ body.navidad .titulo span{color:#ffd23f}
    Si la dejas vacía, la web funciona en MODO DEMO con datos inventados.
    ════════════════════════════════════════════════════════════════ */
 /* Versión de la web: se cambia en cada publicación para avisar a quien la tenga abierta */
-const VERSION_WEB = '2026-12-12.1';
+const VERSION_WEB = '2026-12-12.2';
 
 const CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbxPNhiGb1QmM8r4mE39duL-4vkygd9sFyTYEQYbkWsTMGD_r-_LLzyg0YTE3jLGbayqFA/exec'
 };
 
 const DEMO = !CONFIG.API_URL;
-const S = { futbol: 'noticias', marcDia: null, marcLiga: '', marcadores: {}, cargandoMarc: null, datos: null, vista: 'jornada', jSel: null, sesion: null, propios: {}, borradores: {}, admin: null, adminDatos: null, adminTab: 'inicio', edJornada: null, resSel: null, pronSel: { j: null, jug: null }, hist: null, histSel: 'actual', histJ: {}, histJSel: null };
+const S = { futbol: 'resultados', marcDia: null, marcLiga: '', marcadores: {}, cargandoMarc: null, datos: null, vista: 'jornada', jSel: null, sesion: null, propios: {}, borradores: {}, admin: null, adminDatos: null, adminTab: 'inicio', edJornada: null, resSel: null, pronSel: { j: null, jug: null }, hist: null, histSel: 'actual', histJ: {}, histJSel: null };
 const $ = (sel, raiz = document) => raiz.querySelector(sel);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const almacen = {
@@ -1845,7 +1845,7 @@ function cargarNoticias(forzar) {
     .finally(() => { S.cargandoNoticias = false; if (S.vista === 'noticias') render(); });
 }
 function subFutbol() {
-  return '<div class="sub-futbol" role="tablist">' + [['noticias', '📰 Noticias'], ['resultados', '⚽ Resultados']].map(t =>
+  return '<div class="sub-futbol" role="tablist">' + [['resultados', '⚽ Resultados'], ['noticias', '📰 Noticias']].map(t =>
     '<button role="tab" data-futbol="' + t[0] + '" class="' + (S.futbol === t[0] ? 'activo' : '') + '" aria-selected="' + (S.futbol === t[0]) + '">' + t[1] + '</button>').join('') + '</div>';
 }
 function hoyYmd() { return new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' }).replace(/-/g, ''); }
@@ -2164,7 +2164,7 @@ function aplicarTemporada() {
     if (typeof pos.jSel === 'number') S.jSel = pos.jSel;
     if (pos.adminTab) S.adminTab = pos.adminTab;
     if (pos.histSel) S.histSel = pos.histSel;
-    if (pos.futbol === 'resultados') S.futbol = 'resultados';
+    if (pos.futbol === 'noticias') S.futbol = 'noticias';
     document.querySelectorAll('#nav button').forEach(x => x.classList.toggle('activo', x.dataset.vista === S.vista));
   }
   // Enlace compartido (?j=14): abre directamente esa jornada
