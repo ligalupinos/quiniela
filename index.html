@@ -70,6 +70,25 @@ input,select,textarea{font:inherit}
 .dx .dsig{font-size:10.5px;font-weight:800;background:rgba(242,194,48,.18);color:var(--oro);border-radius:4px;padding:1px 5px}
 @media(prefers-reduced-motion:reduce){.directo-vent{overflow-x:auto}.directo-pista{animation:none}}
 .noticias{display:flex;flex-direction:column;gap:10px}
+.dx .lg{font-size:9.5px;font-weight:800;background:rgba(255,255,255,.14);color:#fff;border-radius:4px;padding:1px 5px}
+.dx .lg.F{background:rgba(214,98,170,.45)}
+.sub-futbol{display:flex;gap:4px;background:rgba(255,255,255,.12);border-radius:12px;padding:4px;margin:14px 0 12px}
+.sub-futbol button{flex:1;border:0;background:none;border-radius:9px;padding:9px 6px;font-weight:700;font-size:14px;color:#dfe9e2;cursor:pointer}
+.sub-futbol button.activo{background:var(--oro);color:var(--noche)}
+.dia-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.dia-nav b{font-size:15px;text-transform:capitalize}
+.dia-nav button{border:1px solid var(--linea);background:#fff;border-radius:10px;width:38px;height:34px;font-size:18px;font-weight:700;color:var(--noche);cursor:pointer}
+.liga-bloque{margin-top:12px}
+.liga-bloque h4{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--gris)}
+.marc{display:grid;grid-template-columns:52px 1fr auto 1fr;align-items:center;gap:8px;padding:9px 10px;background:#fff;border:1px solid var(--linea);border-radius:12px;margin-bottom:6px;font-size:14px}
+.marc .est{font-size:11.5px;font-weight:700;color:var(--gris);text-align:center;line-height:1.2}
+.marc.in .est{color:#c8102e}
+.marc .eq{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.marc .eq.l{text-align:right}
+.marc .sc{font-family:'Bebas Neue',Impact,sans-serif;font-size:22px;letter-spacing:1px;color:var(--tinta);min-width:44px;text-align:center;line-height:1}
+.marc.pre .sc{font-size:14px;font-family:inherit;color:var(--gris);letter-spacing:0}
+.marc.in .sc{color:#c8102e}
+.marc .gana{font-weight:800}
 .noticia{display:flex;gap:12px;background:#fff;border:1px solid var(--linea);border-radius:14px;padding:10px;color:inherit;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.06)}
 .noticia:active{transform:scale(.99)}
 .noticia img{width:96px;height:72px;object-fit:cover;border-radius:10px;flex:none;background:#e8efe9}
@@ -397,8 +416,8 @@ body.navidad .titulo span{color:#ffd23f}
     <div class="espacio"></div>
     <button class="chip-sesion" id="chip-sesion" hidden></button>
   </div>
-  <div class="directo" id="directo" hidden aria-label="Resultados en directo de la jornada">
-    <span class="directo-etq" id="directo-etq">Resultados</span>
+  <div class="directo" id="directo" hidden aria-label="Partidos en juego de Primera, Segunda y Liga F">
+    <span class="directo-etq vivo" id="directo-etq">En directo</span>
     <div class="directo-vent"><div class="directo-pista" id="directo-pista"></div></div>
   </div>
 </header>
@@ -413,7 +432,7 @@ body.navidad .titulo span{color:#ffd23f}
   <button data-vista="clasificacion">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 21h8M9 18h6"/></svg>Clasificación</button>
   <button data-vista="noticias">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2"/><path d="M7.5 8.5h6M7.5 12h6M7.5 15.5h4"/></svg>Noticias</button>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2"/><path d="M7.5 8.5h6M7.5 12h6M7.5 15.5h4"/></svg>Fútbol</button>
   <button data-vista="admin">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="13" r="6"/><path d="M9.5 10.5 3 8.5V6l8 2.6M15 13h.01M18 7.5l2.5-2.5"/></svg>Admin</button>
 </nav>
@@ -428,14 +447,14 @@ body.navidad .titulo span{color:#ffd23f}
    Si la dejas vacía, la web funciona en MODO DEMO con datos inventados.
    ════════════════════════════════════════════════════════════════ */
 /* Versión de la web: se cambia en cada publicación para avisar a quien la tenga abierta */
-const VERSION_WEB = '2026-12-02.1';
+const VERSION_WEB = '2026-12-12.1';
 
 const CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbxPNhiGb1QmM8r4mE39duL-4vkygd9sFyTYEQYbkWsTMGD_r-_LLzyg0YTE3jLGbayqFA/exec'
 };
 
 const DEMO = !CONFIG.API_URL;
-const S = { datos: null, vista: 'jornada', jSel: null, sesion: null, propios: {}, borradores: {}, admin: null, adminDatos: null, adminTab: 'inicio', edJornada: null, resSel: null, pronSel: { j: null, jug: null }, hist: null, histSel: 'actual', histJ: {}, histJSel: null };
+const S = { futbol: 'noticias', marcDia: null, marcLiga: '', marcadores: {}, cargandoMarc: null, datos: null, vista: 'jornada', jSel: null, sesion: null, propios: {}, borradores: {}, admin: null, adminDatos: null, adminTab: 'inicio', edJornada: null, resSel: null, pronSel: { j: null, jug: null }, hist: null, histSel: 'actual', histJ: {}, histJSel: null };
 const $ = (sel, raiz = document) => raiz.querySelector(sel);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const almacen = {
@@ -800,7 +819,7 @@ function render() {
   const app = $('#app');
   if (!S.datos) return;
   // Se recuerda dónde estás para que al recargar la página vuelvas al mismo sitio
-  almacen.set('lupinos_pos', { vista: S.vista, jSel: S.jSel, adminTab: S.adminTab, histSel: S.histSel }, true);
+  almacen.set('lupinos_pos', { vista: S.vista, jSel: S.jSel, adminTab: S.adminTab, histSel: S.histSel, futbol: S.futbol }, true);
   if (S.vista === 'jornada') app.innerHTML = vistaJornada();
   else if (S.vista === 'clasificacion') app.innerHTML = vistaClasificacion();
   else if (S.vista === 'noticias') app.innerHTML = vistaNoticias();
@@ -1417,6 +1436,11 @@ function enlazar() {
   const ba = $('#b-actualizar');
   if (ba) ba.onclick = () => actualizarResultadosWeb(ba);
   if (S.vista === 'noticias') $('#app').querySelectorAll('[data-medio]').forEach(b => b.onclick = () => { S.medio = b.dataset.medio; render(); });
+  if (S.vista === 'noticias') {
+    $('#app').querySelectorAll('[data-futbol]').forEach(b => b.onclick = () => { S.futbol = b.dataset.futbol; render(); });
+    $('#app').querySelectorAll('[data-dia]').forEach(b => b.onclick = () => { S.marcDia = sumarDias(S.marcDia || hoyYmd(), Number(b.dataset.dia)); render(); });
+    $('#app').querySelectorAll('[data-liga]').forEach(b => b.onclick = () => { S.marcLiga = b.dataset.liga; render(); });
+  }
   const ban = $('#b-act-noticias');
   if (ban) ban.onclick = () => cargarNoticias(true);
   if (S.vista === 'clasificacion') {
@@ -1820,7 +1844,56 @@ function cargarNoticias(forzar) {
     .catch(e => { if (!S.noticias) S.noticias = { lista: [], error: e.message, cargadas: Date.now() }; })
     .finally(() => { S.cargandoNoticias = false; if (S.vista === 'noticias') render(); });
 }
+function subFutbol() {
+  return '<div class="sub-futbol" role="tablist">' + [['noticias', '📰 Noticias'], ['resultados', '⚽ Resultados']].map(t =>
+    '<button role="tab" data-futbol="' + t[0] + '" class="' + (S.futbol === t[0] ? 'activo' : '') + '" aria-selected="' + (S.futbol === t[0]) + '">' + t[1] + '</button>').join('') + '</div>';
+}
+function hoyYmd() { return new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' }).replace(/-/g, ''); }
+function sumarDias(ymd, n) { const d = new Date(Date.UTC(+ymd.slice(0, 4), +ymd.slice(4, 6) - 1, +ymd.slice(6, 8) + n, 12)); return d.toISOString().slice(0, 10).replace(/-/g, ''); }
+function cargarMarcadores(dia, forzar) {
+  const ya = S.marcadores[dia];
+  if (S.cargandoMarc === dia || (ya && !forzar && (dia < hoyYmd() || Date.now() - (ya.recibido || 0) < 60000))) return;
+  S.cargandoMarc = dia;
+  api('marcadores', { dia }).then(r => { r.recibido = Date.now(); S.marcadores[dia] = r; })
+    .catch(() => { S.marcadores[dia] = { dia, partidos: [], error: true, recibido: Date.now() }; })
+    .finally(() => { S.cargandoMarc = null; if (S.vista === 'noticias' && S.futbol === 'resultados') render(); });
+}
+function vistaResultados() {
+  const dia = S.marcDia || hoyYmd();
+  cargarMarcadores(dia);
+  const fecha = new Date(Date.UTC(+dia.slice(0, 4), +dia.slice(4, 6) - 1, +dia.slice(6, 8), 12));
+  const hoy = hoyYmd();
+  const nombreDia = (dia === hoy ? 'Hoy · ' : dia === sumarDias(hoy, -1) ? 'Ayer · ' : dia === sumarDias(hoy, 1) ? 'Mañana · ' : '')
+    + fecha.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'UTC' });
+  let h = '<div class="card"><div class="dia-nav"><button data-dia="-1" aria-label="Día anterior">‹</button><b>' + esc(nombreDia) + '</b><button data-dia="1" aria-label="Día siguiente">›</button></div>';
+  const r = S.marcadores[dia];
+  if (!r) return h + '<div class="cargando">Buscando partidos…</div></div>';
+  const ligas = [['', 'Todas'], ['1ª', 'Primera'], ['2ª', 'Segunda'], ['F', 'Liga F']];
+  const filtro = ligas.some(l => l[0] === S.marcLiga) ? S.marcLiga : '';
+  h += '<div class="medios">' + ligas.map(l => '<button data-liga="' + esc(l[0]) + '" class="' + (l[0] === filtro ? 'activo' : '') + '">' + l[1] + '</button>').join('') + '</div>';
+  const lista = (r.partidos || []).filter(p => !filtro || p.liga === filtro);
+  if (!lista.length) return h + '<p class="muted">' + (r.error ? 'No se han podido cargar los resultados. Prueba en un rato.' : 'No hay partidos este día.') + '</p></div>';
+  ligas.slice(1).forEach(([corto, nombre]) => {
+    const ps = lista.filter(p => p.liga === corto);
+    if (!ps.length) return;
+    h += '<div class="liga-bloque"><h4>' + nombre + '</h4>' + ps.map(p => {
+      const hora = new Date(p.inicio).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' });
+      const est = p.aplazado ? 'Aplaz.' : p.estado === 'in' ? minutoDe(p) : p.estado === 'post' ? 'Final' : hora;
+      const hay = p.estado !== 'pre' && p.gl !== null && p.gv !== null;
+      const sc = hay ? esc(p.gl) + '-' + esc(p.gv) : (p.aplazado ? '–' : 'vs');
+      return '<div class="marc ' + esc(p.estado) + '"><span class="est">' + esc(est) + '</span>'
+        + '<span class="eq l' + (hay && p.estado === 'post' && p.gl > p.gv ? ' gana' : '') + '">' + esc(p.local) + '</span>'
+        + '<span class="sc">' + sc + '</span>'
+        + '<span class="eq' + (hay && p.estado === 'post' && p.gv > p.gl ? ' gana' : '') + '">' + esc(p.visitante) + '</span></div>';
+    }).join('') + '</div>';
+  });
+  return h + '<p class="muted" style="margin-top:10px">Primera, Segunda y Liga F. Se actualiza solo cada minuto mientras hay partidos.</p></div>';
+}
 function vistaNoticias() {
+  if (S.futbol === 'resultados') return subFutbol() + vistaResultados();
+  return subFutbol() + vistaNoticiasLista();
+}
+function vistaNoticiasLista() {
   cargarNoticias();
   if (!S.noticias) return '<div class="card"><h2>Noticias de Primera</h2><div class="cargando">Buscando las últimas noticias…</div></div>';
   const lista = S.noticias.lista;
@@ -1851,19 +1924,15 @@ function textoDirecto(p) {
   const min = d && !isNaN(d) ? d.toLocaleDateString('es-ES', { weekday: 'short' }).replace('.', '') + ' ' + d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) : '';
   return { cls: 'pre', marcador: esc(p.local) + ' – ' + esc(p.visitante), min, sig: '' };
 }
+function minutoDe(p) { return /^HT$|half|descanso/i.test(p.detalle || '') ? 'Desc.' : (p.reloj && p.reloj !== "0'" ? p.reloj : (p.detalle || 'En juego')); }
 function pintarDirecto(r) {
   const caja = $('#directo');
-  const empezado = r && r.partidos && r.partidos.some(p => p.estado === 'in' || p.estado === 'post' || p.resultado);
-  if (!empezado) { caja.hidden = true; return; }
-  const vivo = r.partidos.some(p => p.estado === 'in');
-  const etq = $('#directo-etq');
-  etq.className = 'directo-etq' + (vivo ? ' vivo' : '');
-  etq.textContent = vivo ? 'En directo' : 'J' + r.numero;
-  const items = r.partidos.map(p => {
-    const t = textoDirecto(p);
-    return '<span class="dx ' + t.cls + '"><span class="n">' + (p.pos === 15 ? 'P15' : p.pos) + '</span>' + t.marcador
-      + (t.min ? ' <span class="min">' + esc(t.min) + '</span>' : '') + (t.sig ? ' <span class="dsig">' + esc(t.sig) + '</span>' : '') + '</span>';
-  }).join('');
+  // Solo los partidos que se están jugando ahora mismo en Primera, Segunda y Liga F
+  const vivos = (r && r.partidos || []).filter(p => p.estado === 'in');
+  if (!vivos.length) { caja.hidden = true; $('#directo-pista').dataset.html = ''; return; }
+  const items = vivos.map(p => '<span class="dx in"><span class="lg ' + (p.liga === 'F' ? 'F' : '') + '">' + esc(p.liga) + '</span>'
+    + esc(p.local) + ' <span class="mar">' + esc(p.gl) + '-' + esc(p.gv) + '</span> ' + esc(p.visitante)
+    + ' <span class="min">' + esc(minutoDe(p)) + '</span></span>').join('');
   const pista = $('#directo-pista');
   if (pista.dataset.html !== items) {
     pista.dataset.html = items;
@@ -1875,7 +1944,12 @@ function pintarDirecto(r) {
 }
 async function actualizarDirecto() {
   if (document.hidden) return;
-  try { pintarDirecto(await api('enDirecto')); } catch (e) { /* si falla, se reintenta en el siguiente minuto */ }
+  try {
+    const r = await api('marcadores', {});
+    S.marcadores[r.dia] = r;
+    pintarDirecto(r);
+    if (S.vista === 'noticias' && S.futbol === 'resultados' && S.marcDia === r.dia && !$('#capa-modal').innerHTML) render();
+  } catch (e) { /* si falla, se reintenta en el siguiente minuto */ }
 }
 
 /* ─────────────── Aviso de versión nueva ─────────────── */
@@ -2011,6 +2085,21 @@ function demoApi(accion, p) {
           estado: i < 5 ? 'post' : i < 8 ? 'in' : 'pre', gl: i < 8 ? (i * 7) % 4 : null, gv: i < 8 ? (i * 3) % 3 : null,
           detalle: i < 5 ? 'FT' : i === 6 ? 'HT' : (30 + i * 7) + "'", inicio: new Date(ahora + (i - 7) * 3600e3).toISOString() })) };
       }
+      case 'marcadores': {
+        const hoy = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' }).replace(/-/g, '');
+        const dia = /^\d{8}$/.test(p.dia || '') ? p.dia : hoy;
+        const eq = { '1ª': [['Betis', 'Rayo'], ['Málaga', 'Athletic'], ['Elche', 'At. Madrid'], ['Real Madrid', 'Alavés'], ['Valencia', 'Osasuna']], '2ª': [['Las Palmas', 'Andorra'], ['Albacete', 'Tenerife'], ['Eibar', 'Burgos']], 'F': [['Barcelona', 'Real Madrid'], ['Athletic', 'Sevilla']] };
+        const base = new Date(); base.setHours(12, 0, 0, 0);
+        const partidos = []; let k = 0;
+        Object.keys(eq).forEach(liga => eq[liga].forEach(([l, v]) => {
+          const ini = new Date(base.getTime() + (k - 3) * 75 * 60000 + (dia === hoy ? 0 : (dia < hoy ? -864e5 : 864e5)));
+          const estado = dia < hoy ? 'post' : dia > hoy ? 'pre' : (k < 3 ? 'post' : k < 7 ? 'in' : 'pre');
+          partidos.push({ liga, inicio: ini.toISOString(), estado, detalle: estado === 'in' && k === 4 ? 'HT' : '', reloj: estado === 'in' ? (20 + k * 9) + "'" : '', aplazado: false,
+            local: l, visitante: v, gl: estado === 'pre' ? null : (k * 7) % 4, gv: estado === 'pre' ? null : (k * 3) % 3 });
+          k++;
+        }));
+        return { dia, partidos, actualizado: new Date().toISOString() };
+      }
       case 'noticias': {
         const medios = ['Marca', 'AS', 'Mundo Deportivo'];
         const titulares = ['El líder gana y se escapa en la tabla', 'Un central se lesiona y será baja tres semanas', 'El derbi ya tiene horario', 'El entrenador renueva hasta 2028', 'Polémica arbitral en el último partido', 'El mercado de invierno se mueve'];
@@ -2075,6 +2164,7 @@ function aplicarTemporada() {
     if (typeof pos.jSel === 'number') S.jSel = pos.jSel;
     if (pos.adminTab) S.adminTab = pos.adminTab;
     if (pos.histSel) S.histSel = pos.histSel;
+    if (pos.futbol === 'resultados') S.futbol = 'resultados';
     document.querySelectorAll('#nav button').forEach(x => x.classList.toggle('activo', x.dataset.vista === S.vista));
   }
   // Enlace compartido (?j=14): abre directamente esa jornada
