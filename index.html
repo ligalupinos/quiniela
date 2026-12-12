@@ -80,6 +80,9 @@ input,select,textarea{font:inherit}
 .dia-nav button{border:1px solid var(--linea);background:#fff;border-radius:10px;width:38px;height:34px;font-size:18px;font-weight:700;color:var(--noche);cursor:pointer}
 .liga-bloque{margin-top:12px}
 .liga-bloque h4{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--gris)}
+.dia-cab{margin:14px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--gris)}
+.dia-nav button:disabled{opacity:.35;cursor:default}
+.ir-actual{display:block;margin:-4px auto 8px;border:0;background:none;color:var(--gris);font-size:13px;text-decoration:underline;cursor:pointer}
 .marc{display:grid;grid-template-columns:52px 1fr auto 1fr;align-items:center;gap:8px;padding:9px 10px;background:#fff;border:1px solid var(--linea);border-radius:12px;margin-bottom:6px;font-size:14px}
 .marc .est{font-size:11.5px;font-weight:700;color:var(--gris);text-align:center;line-height:1.2}
 .marc.in .est{color:#c8102e}
@@ -447,14 +450,14 @@ body.navidad .titulo span{color:#ffd23f}
    Si la dejas vacía, la web funciona en MODO DEMO con datos inventados.
    ════════════════════════════════════════════════════════════════ */
 /* Versión de la web: se cambia en cada publicación para avisar a quien la tenga abierta */
-const VERSION_WEB = '2026-12-12.2';
+const VERSION_WEB = '2026-12-12.3';
 
 const CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbxPNhiGb1QmM8r4mE39duL-4vkygd9sFyTYEQYbkWsTMGD_r-_LLzyg0YTE3jLGbayqFA/exec'
 };
 
 const DEMO = !CONFIG.API_URL;
-const S = { futbol: 'resultados', marcDia: null, marcLiga: '', marcadores: {}, cargandoMarc: null, datos: null, vista: 'jornada', jSel: null, sesion: null, propios: {}, borradores: {}, admin: null, adminDatos: null, adminTab: 'inicio', edJornada: null, resSel: null, pronSel: { j: null, jug: null }, hist: null, histSel: 'actual', histJ: {}, histJSel: null };
+const S = { futbol: 'resultados', marcJor: {}, jorLiga: {}, cargandoJor: null, marcLiga: '1ª', marcadores: {}, cargandoMarc: null, datos: null, vista: 'jornada', jSel: null, sesion: null, propios: {}, borradores: {}, admin: null, adminDatos: null, adminTab: 'inicio', edJornada: null, resSel: null, pronSel: { j: null, jug: null }, hist: null, histSel: 'actual', histJ: {}, histJSel: null };
 const $ = (sel, raiz = document) => raiz.querySelector(sel);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const almacen = {
@@ -1438,7 +1441,13 @@ function enlazar() {
   if (S.vista === 'noticias') $('#app').querySelectorAll('[data-medio]').forEach(b => b.onclick = () => { S.medio = b.dataset.medio; render(); });
   if (S.vista === 'noticias') {
     $('#app').querySelectorAll('[data-futbol]').forEach(b => b.onclick = () => { S.futbol = b.dataset.futbol; render(); });
-    $('#app').querySelectorAll('[data-dia]').forEach(b => b.onclick = () => { S.marcDia = sumarDias(S.marcDia || hoyYmd(), Number(b.dataset.dia)); render(); });
+    $('#app').querySelectorAll('[data-jor]').forEach(b => b.onclick = () => {
+      const liga = S.marcLiga || '1ª', d = Number(b.dataset.jor);
+      const r = S.jorLiga[claveJor(liga, S.marcJor[liga] || null)];
+      if (!d) S.marcJor[liga] = null;
+      else if (r && r.jornada) S.marcJor[liga] = Math.min(r.total, Math.max(1, r.jornada + d));
+      render();
+    });
     $('#app').querySelectorAll('[data-liga]').forEach(b => b.onclick = () => { S.marcLiga = b.dataset.liga; render(); });
   }
   const ban = $('#b-act-noticias');
@@ -1850,44 +1859,49 @@ function subFutbol() {
 }
 function hoyYmd() { return new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' }).replace(/-/g, ''); }
 function sumarDias(ymd, n) { const d = new Date(Date.UTC(+ymd.slice(0, 4), +ymd.slice(4, 6) - 1, +ymd.slice(6, 8) + n, 12)); return d.toISOString().slice(0, 10).replace(/-/g, ''); }
-function cargarMarcadores(dia, forzar) {
-  const ya = S.marcadores[dia];
-  if (S.cargandoMarc === dia || (ya && !forzar && (dia < hoyYmd() || Date.now() - (ya.recibido || 0) < 60000))) return;
-  S.cargandoMarc = dia;
-  api('marcadores', { dia }).then(r => { r.recibido = Date.now(); S.marcadores[dia] = r; })
-    .catch(() => { S.marcadores[dia] = { dia, partidos: [], error: true, recibido: Date.now() }; })
-    .finally(() => { S.cargandoMarc = null; if (S.vista === 'noticias' && S.futbol === 'resultados') render(); });
+function claveJor(liga, n) { return liga + '_' + (n || 'act'); }
+function jornadaViva(r) { return !!(r && (r.partidos || []).some(p => p.estado === 'in' || (p.estado === 'pre' && Math.abs(new Date(p.inicio) - Date.now()) < 3 * 3600e3))); }
+function cargarJornadaLiga(liga, n, forzar) {
+  const k = claveJor(liga, n);
+  const ya = S.jorLiga[k];
+  const espera = ya && ya.error ? 30000 : jornadaViva(ya) ? 60000 : 600000;
+  if (S.cargandoJor === k || (ya && !forzar && Date.now() - (ya.recibido || 0) < espera)) return;
+  S.cargandoJor = k;
+  api('jornadaLiga', n ? { liga, jornada: n } : { liga })
+    .then(r => { r.recibido = Date.now(); S.jorLiga[k] = r; if (r.jornada) S.jorLiga[claveJor(liga, r.jornada)] = r; if (r.jornada === r.actual) S.jorLiga[claveJor(liga, null)] = r; })
+    .catch(() => { S.jorLiga[k] = { liga, partidos: [], error: true, recibido: Date.now() }; })
+    .finally(() => { S.cargandoJor = null; if (S.vista === 'noticias' && S.futbol === 'resultados') render(); });
+}
+function filaMarcador(p) {
+  const hora = new Date(p.inicio).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' });
+  const est = p.aplazado ? 'Aplaz.' : p.estado === 'in' ? minutoDe(p) : p.estado === 'post' ? 'Final' : hora;
+  const hay = p.estado !== 'pre' && p.gl !== null && p.gv !== null;
+  const sc = hay ? esc(p.gl) + '-' + esc(p.gv) : (p.aplazado ? '–' : 'vs');
+  return '<div class="marc ' + esc(p.estado) + '"><span class="est">' + esc(est) + '</span>'
+    + '<span class="eq l' + (hay && p.estado === 'post' && p.gl > p.gv ? ' gana' : '') + '">' + esc(p.local) + '</span>'
+    + '<span class="sc">' + sc + '</span>'
+    + '<span class="eq' + (hay && p.estado === 'post' && p.gv > p.gl ? ' gana' : '') + '">' + esc(p.visitante) + '</span></div>';
 }
 function vistaResultados() {
-  const dia = S.marcDia || hoyYmd();
-  cargarMarcadores(dia);
-  const fecha = new Date(Date.UTC(+dia.slice(0, 4), +dia.slice(4, 6) - 1, +dia.slice(6, 8), 12));
-  const hoy = hoyYmd();
-  const nombreDia = (dia === hoy ? 'Hoy · ' : dia === sumarDias(hoy, -1) ? 'Ayer · ' : dia === sumarDias(hoy, 1) ? 'Mañana · ' : '')
-    + fecha.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'UTC' });
-  let h = '<div class="card"><div class="dia-nav"><button data-dia="-1" aria-label="Día anterior">‹</button><b>' + esc(nombreDia) + '</b><button data-dia="1" aria-label="Día siguiente">›</button></div>';
-  const r = S.marcadores[dia];
-  if (!r) return h + '<div class="cargando">Buscando partidos…</div></div>';
-  const ligas = [['', 'Todas'], ['1ª', 'Primera'], ['2ª', 'Segunda'], ['F', 'Liga F']];
-  const filtro = ligas.some(l => l[0] === S.marcLiga) ? S.marcLiga : '';
-  h += '<div class="medios">' + ligas.map(l => '<button data-liga="' + esc(l[0]) + '" class="' + (l[0] === filtro ? 'activo' : '') + '">' + l[1] + '</button>').join('') + '</div>';
-  const lista = (r.partidos || []).filter(p => !filtro || p.liga === filtro);
-  if (!lista.length) return h + '<p class="muted">' + (r.error ? 'No se han podido cargar los resultados. Prueba en un rato.' : 'No hay partidos este día.') + '</p></div>';
-  ligas.slice(1).forEach(([corto, nombre]) => {
-    const ps = lista.filter(p => p.liga === corto);
-    if (!ps.length) return;
-    h += '<div class="liga-bloque"><h4>' + nombre + '</h4>' + ps.map(p => {
-      const hora = new Date(p.inicio).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' });
-      const est = p.aplazado ? 'Aplaz.' : p.estado === 'in' ? minutoDe(p) : p.estado === 'post' ? 'Final' : hora;
-      const hay = p.estado !== 'pre' && p.gl !== null && p.gv !== null;
-      const sc = hay ? esc(p.gl) + '-' + esc(p.gv) : (p.aplazado ? '–' : 'vs');
-      return '<div class="marc ' + esc(p.estado) + '"><span class="est">' + esc(est) + '</span>'
-        + '<span class="eq l' + (hay && p.estado === 'post' && p.gl > p.gv ? ' gana' : '') + '">' + esc(p.local) + '</span>'
-        + '<span class="sc">' + sc + '</span>'
-        + '<span class="eq' + (hay && p.estado === 'post' && p.gv > p.gl ? ' gana' : '') + '">' + esc(p.visitante) + '</span></div>';
-    }).join('') + '</div>';
+  const ligas = [['1ª', 'Primera'], ['2ª', 'Segunda'], ['F', 'Liga F']];
+  const liga = ligas.some(l => l[0] === S.marcLiga) ? S.marcLiga : '1ª';
+  const n = S.marcJor[liga] || null;
+  cargarJornadaLiga(liga, n);
+  let h = '<div class="card"><div class="medios">' + ligas.map(l => '<button data-liga="' + esc(l[0]) + '" class="' + (l[0] === liga ? 'activo' : '') + '">' + l[1] + '</button>').join('') + '</div>';
+  const r = S.jorLiga[claveJor(liga, n)];
+  if (!r) return h + '<div class="cargando">Buscando la jornada…</div></div>';
+  if (r.error || !r.jornada) return h + '<p class="muted">No se han podido cargar los resultados. Prueba en un rato.</p></div>';
+  const esActual = r.jornada === r.actual;
+  h += '<div class="dia-nav"><button data-jor="-1" aria-label="Jornada anterior"' + (r.jornada <= 1 ? ' disabled' : '') + '>‹</button><b>Jornada ' + esc(r.jornada) + (esActual ? ' · actual' : '') + '</b><button data-jor="1" aria-label="Jornada siguiente"' + (r.jornada >= r.total ? ' disabled' : '') + '>›</button></div>';
+  if (!esActual) h += '<button class="ir-actual" data-jor="0">Volver a la jornada actual (' + esc(r.actual) + ')</button>';
+  if (!(r.partidos || []).length) return h + '<p class="muted">No hay partidos en esta jornada.</p></div>';
+  let diaPrevio = '';
+  r.partidos.forEach(p => {
+    const dia = new Date(p.inicio).toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'Europe/Madrid' });
+    if (dia !== diaPrevio) { h += '<h4 class="dia-cab">' + esc(dia) + '</h4>'; diaPrevio = dia; }
+    h += filaMarcador(p);
   });
-  return h + '<p class="muted" style="margin-top:10px">Primera, Segunda y Liga F. Se actualiza solo cada minuto mientras hay partidos.</p></div>';
+  return h + '<p class="muted" style="margin-top:10px">Se actualiza solo cada minuto mientras hay partidos.</p></div>';
 }
 function vistaNoticias() {
   if (S.futbol === 'resultados') return subFutbol() + vistaResultados();
@@ -1948,7 +1962,10 @@ async function actualizarDirecto() {
     const r = await api('marcadores', {});
     S.marcadores[r.dia] = r;
     pintarDirecto(r);
-    if (S.vista === 'noticias' && S.futbol === 'resultados' && S.marcDia === r.dia && !$('#capa-modal').innerHTML) render();
+    if (S.vista === 'noticias' && S.futbol === 'resultados' && !$('#capa-modal').innerHTML) {
+      const liga = S.marcLiga || '1ª', n = S.marcJor[liga] || null;
+      if (jornadaViva(S.jorLiga[claveJor(liga, n)])) cargarJornadaLiga(liga, n, true);
+    }
   } catch (e) { /* si falla, se reintenta en el siguiente minuto */ }
 }
 
@@ -2084,6 +2101,22 @@ function demoApi(accion, p) {
         return { numero: j.numero, partidos: j.partidos.map((pp, i) => ({ pos: i + 1, local: pp.local, visitante: pp.visitante, resultado: '',
           estado: i < 5 ? 'post' : i < 8 ? 'in' : 'pre', gl: i < 8 ? (i * 7) % 4 : null, gv: i < 8 ? (i * 3) % 3 : null,
           detalle: i < 5 ? 'FT' : i === 6 ? 'HT' : (30 + i * 7) + "'", inicio: new Date(ahora + (i - 7) * 3600e3).toISOString() })) };
+      }
+      case 'jornadaLiga': {
+        const liga = ['1ª', '2ª', 'F'].includes(p.liga) ? p.liga : '1ª';
+        const total = liga === 'F' ? 30 : liga === '2ª' ? 42 : 38, actual = liga === 'F' ? 14 : liga === '2ª' ? 18 : 16;
+        const jornada = p.jornada >= 1 && p.jornada <= total ? p.jornada : actual;
+        const eqs = ['Betis', 'Rayo', 'Málaga', 'Athletic', 'Elche', 'Atlético', 'Real Madrid', 'Alavés', 'Valencia', 'Osasuna', 'Sevilla', 'Getafe', 'Celta', 'Girona', 'Levante', 'Villarreal', 'Espanyol', 'Barcelona', 'Mallorca', 'Racing'];
+        const n = liga === 'F' ? 8 : liga === '2ª' ? 11 : 10;
+        const base = new Date(); base.setHours(18, 0, 0, 0);
+        const partidos = [];
+        for (let k = 0; k < n; k++) {
+          const ini = new Date(base.getTime() + (Math.floor(k / 4) - 1) * 864e5 + (k % 4) * 2 * 3600e3 + (jornada - actual) * 7 * 864e5);
+          const estado = ini.getTime() + 2 * 3600e3 < Date.now() ? 'post' : ini.getTime() < Date.now() ? 'in' : 'pre';
+          partidos.push({ liga, inicio: ini.toISOString(), estado, detalle: '', reloj: estado === 'in' ? '57\'' : '', aplazado: false,
+            local: eqs[(2 * k + jornada) % 20], visitante: eqs[(2 * k + 1 + jornada) % 20], gl: estado === 'pre' ? null : (k * 7) % 4, gv: estado === 'pre' ? null : (k * 3) % 3 });
+        }
+        return { liga, jornada, total, actual, partidos };
       }
       case 'marcadores': {
         const hoy = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' }).replace(/-/g, '');
