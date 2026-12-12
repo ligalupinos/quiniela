@@ -73,7 +73,7 @@ input,select,textarea{font:inherit}
 .dx .lg{font-size:9.5px;font-weight:800;background:rgba(255,255,255,.14);color:#fff;border-radius:4px;padding:1px 5px}
 .dx .lg.F{background:rgba(214,98,170,.45)}
 .dx-liga{display:inline-flex;align-items:center;gap:6px;padding:0 4px 0 14px;font-size:10.5px;font-weight:800;letter-spacing:.4px;color:var(--oro)}
-.dx-liga img{height:18px;width:18px;object-fit:contain;background:#fff;border-radius:4px;padding:1px}
+.dx-liga img{height:22px;width:22px;object-fit:contain;background:#fff;border-radius:4px;padding:1px}
 .medios button img{height:16px;width:16px;object-fit:contain;vertical-align:-3px;margin-right:5px}
 .liga-cab{display:flex;align-items:center;gap:10px;margin:2px 0 12px;font-weight:800;font-size:16px;letter-spacing:.3px;color:var(--tinta)}
 .liga-cab img{height:36px;width:36px;object-fit:contain}
@@ -250,6 +250,53 @@ table.boleto{border-collapse:separate;border-spacing:0;width:100%;font-size:14px
 .partido.pleno .n{background:var(--oro);color:var(--noche)}
 .partido .eq{line-height:1.15;font-size:12px;font-weight:600;overflow:hidden}
 .partido .eq small{display:block;font-weight:500;color:var(--gris);font-size:10.5px}
+.escudo{flex:none;width:22px;height:22px;object-fit:contain}
+.escudo.ini{display:inline-grid;place-items:center;border-radius:50%;background:#e7eee8;color:var(--gris);font-size:8.5px;font-weight:800;letter-spacing:-.2px}
+.partido .eqs{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:11.5px;font-weight:600;line-height:1.1}
+.partido .eqs span{display:flex;align-items:center;gap:5px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.partido .eqs .escudo{width:15px;height:15px}
+.partido .eqs .escudo.ini{font-size:6.5px}
+.partido.fem .n{background:#c2569b}
+.seg-pron{display:flex;gap:4px;background:#eef3ef;border-radius:12px;padding:4px;margin:4px 0 12px}
+.seg-pron button{flex:1;border:0;background:none;border-radius:9px;padding:8px 6px;font-weight:700;font-size:13.5px;color:var(--gris);cursor:pointer}
+.seg-pron button.activo{background:#fff;color:var(--tinta);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.ranking-j{display:flex;gap:6px;overflow-x:auto;margin:0 -16px;padding:2px 16px 6px;scrollbar-width:none}
+.ranking-j::-webkit-scrollbar{display:none}
+.rk{flex:none;display:flex;align-items:center;gap:7px;border:1px solid var(--linea);background:#fff;border-radius:99px;padding:5px 12px 5px 5px;font-size:13px;font-weight:600;color:var(--tinta);cursor:pointer;max-width:170px}
+.rk b{display:grid;place-items:center;min-width:28px;height:28px;border-radius:50%;background:#eef2ee;font-family:'Bebas Neue',Impact,sans-serif;font-size:18px;font-weight:400;line-height:1}
+.rk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk.lider b{background:var(--ok);color:#fff}
+.rk.foco{border-color:var(--oro);background:#fff8dc;box-shadow:0 0 0 2px var(--oro)}
+.pista-foco{font-size:12px;margin:2px 0 4px}
+.ley-f{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--gris);margin:0 0 10px}
+.ley-f i{width:12px;height:12px;border-radius:50%;background:#c2569b}
+.pp{border:1px solid var(--linea);border-radius:14px;padding:10px;margin-bottom:8px;background:#fff}
+.pp.pleno{border-color:#e9cf73;background:#fffcf0}
+.pp-cab{display:grid;grid-template-columns:26px minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px}
+.pp-n{width:24px;height:24px;border-radius:50%;background:var(--noche);color:#fff;font-size:10.5px;font-weight:700;display:grid;place-items:center}
+.pp.fem .pp-n{background:#c2569b}
+.pp.pleno .pp-n{background:var(--oro);color:var(--noche);font-size:9px}
+.pp-eq{display:flex;align-items:center;gap:6px;min-width:0;font-size:13.5px;font-weight:700}
+.pp-eq.l{justify-content:flex-end;text-align:right}
+.pp-eq em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pp-res{min-width:46px;text-align:center;font-size:10.5px;font-weight:600;color:var(--gris);line-height:1.15}
+.pp-res.si{font-family:'Bebas Neue',Impact,sans-serif;font-size:22px;font-weight:400;color:#fff;background:var(--cesped);border-radius:8px;padding:3px 6px 1px}
+.pp-votos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:9px}
+.pp-votos.p15{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
+.voto{position:relative;border-radius:10px;background:#f4f7f4;padding:6px 7px 7px;overflow:hidden}
+.voto .barra{position:absolute;left:0;top:0;bottom:0;background:rgba(11,93,42,.07)}
+.voto-cab{position:relative;display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px}
+.voto-cab b{font-size:15px;font-weight:800;color:var(--tinta)}
+.voto-cab span{font-size:11px;font-weight:700;color:var(--gris)}
+.voto-noms{position:relative;display:flex;flex-direction:column;gap:2px}
+.voto .nom{font-size:11px;font-weight:600;color:#3d4c42;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:5px;padding:0 3px;margin:0 -3px}
+.voto .nom.foco{background:var(--oro);color:var(--noche)}
+.voto.nadie{opacity:.5}
+.voto.ok{background:var(--ok-bg);box-shadow:inset 0 0 0 2px var(--ok)}
+.voto.ok .barra{background:rgba(20,135,74,.12)}
+.voto.ok .voto-cab b{color:var(--ok)}
+.voto.ko{opacity:.55}
+.voto.ko .nom{color:var(--gris)}
 .sg{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 4px;border-radius:8px;font-weight:800;font-size:13px;background:#eef2ee;color:#2b3a30}
 .sg.ok{background:var(--ok-bg);color:var(--ok);box-shadow:inset 0 0 0 2px var(--ok)}
 .sg.ko{background:var(--ko-bg);color:var(--ko);opacity:.85}
@@ -372,6 +419,7 @@ table.clasif{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:
 @keyframes rueda{to{transform:rotate(360deg)}}
 .vacio{text-align:center;padding:30px 10px;color:var(--gris)}
 .vacio .grande{font-size:44px}
+.sg.vacio{padding:0 4px}
 .titulo{white-space:nowrap}
 /* ---------- Tema navideño (1 dic - 6 ene, automático) ---------- */
 #nieve{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
@@ -455,7 +503,7 @@ body.navidad .titulo span{color:#ffd23f}
    Si la dejas vacía, la web funciona en MODO DEMO con datos inventados.
    ════════════════════════════════════════════════════════════════ */
 /* Versión de la web: se cambia en cada publicación para avisar a quien la tenga abierta */
-const VERSION_WEB = '2026-12-12.4';
+const VERSION_WEB = '2026-12-12.5';
 const LIGAS_INFO = {
   '1ª': { nombre: 'LALIGA EA SPORTS', logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/15.png' },
   '2ª': { nombre: 'LALIGA HYPERMOTION', logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/107.png' },
@@ -468,7 +516,7 @@ const CONFIG = {
 };
 
 const DEMO = !CONFIG.API_URL;
-const S = { futbol: 'resultados', marcJor: {}, jorLiga: {}, cargandoJor: null, marcLiga: '1ª', marcadores: {}, cargandoMarc: null, datos: null, vista: 'jornada', jSel: null, sesion: null, propios: {}, borradores: {}, admin: null, adminDatos: null, adminTab: 'inicio', edJornada: null, resSel: null, pronSel: { j: null, jug: null }, hist: null, histSel: 'actual', histJ: {}, histJSel: null };
+const S = { futbol: 'resultados', marcJor: {}, jorLiga: {}, cargandoJor: null, marcLiga: '1ª', marcadores: {}, cargandoMarc: null, datos: null, vista: 'jornada', jSel: null, sesion: null, propios: {}, borradores: {}, admin: null, adminDatos: null, adminTab: 'inicio', edJornada: null, resSel: null, pronSel: { j: null, jug: null }, pronModo: 'tabla', pronFoco: null, hist: null, histSel: 'actual', histJ: {}, histJSel: null };
 const $ = (sel, raiz = document) => raiz.querySelector(sel);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const almacen = {
@@ -597,7 +645,49 @@ function eqHtml(p, i) {
   const t = p.local || p.visitante ? esc(p.local) + ' – ' + esc(p.visitante) : 'Partido ' + (i + 1);
   return '<span class="eq">' + t + (p.fecha ? '<small>' + esc(p.fecha) + '</small>' : '') + '</span>';
 }
-function partidoHtml(p, i) { return '<div class="partido' + (i === 14 ? ' pleno' : '') + '"><span class="n">' + (i === 14 ? 'P15' : i + 1) + '</span>' + eqHtml(p, i) + '</div>'; }
+/* Escudos (imágenes de ESPN). [id de ESPN, femenino, nombres posibles sin tildes ni signos] */
+const ESCUDOS = [
+  [96, 0, 'ALAVES|DEPORTIVOALAVES'], [93, 0, 'ATHCLUB|ATHLETIC|ATHLETICCLUB|ATHBILBAO'], [1068, 0, 'ATMADRID|ATLETICO|ATLMADRID|ATLETICODEMADRID|ATLETICOMADRID'],
+  [83, 0, 'BARCELONA|FCBARCELONA'], [85, 0, 'CELTA|CELTAVIGO|RCCELTA'], [90, 0, 'DEPORTIVO|DEPOR|RCDEPORTIVO|DEPORTIVOCORUNA|DEPORTIVOLACORUNA'],
+  [3751, 0, 'ELCHE'], [88, 0, 'ESPANYOL|RCDESPANYOL'], [2922, 0, 'GETAFE'], [1538, 0, 'LEVANTE'], [99, 0, 'MALAGA'], [97, 0, 'OSASUNA'],
+  [87, 0, 'RACINGS|RACING|RACINGSANTANDER|RACINGSTDER'], [101, 0, 'RAYO|RAYOVALLECANO'], [244, 0, 'BETIS|RBETIS|REALBETIS'], [86, 0, 'RMADRID|REALMADRID'],
+  [89, 0, 'RSOCIEDAD|REALSOCIEDAD'], [243, 0, 'SEVILLA'], [94, 0, 'VALENCIA'], [102, 0, 'VILLARREAL'],
+  [2737, 0, 'ALBACETE'], [6832, 0, 'ALMERIA'], [12597, 0, 'BURGOS'], [11487, 0, 'SABADELL|CDSABADELL'], [4438, 0, 'CASTELLON'], [5404, 0, 'CEUTA'],
+  [3842, 0, 'CADIZ'], [8447, 0, 'CORDOBA'], [3752, 0, 'EIBAR'], [7320, 0, 'ELDENSE'], [20179, 0, 'ANDORRA|FCANDORRA'], [9812, 0, 'GIRONA'], [3747, 0, 'GRANADA'],
+  [98, 0, 'LASPALMAS|UDLASPALMAS'], [17534, 0, 'LEGANES'], [84, 0, 'MALLORCA'], [131858, 0, 'CELTAFORTUNA|CELTAB|RCCELTAFORTUNA'], [92, 0, 'OVIEDO|ROVIEDO|REALOVIEDO'],
+  [20983, 0, 'RSOCIEDADB|RSOCIEDADII|REALSOCIEDADB|REALSOCIEDADII|SANSE'], [95, 0, 'VALLADOLID|RVALLADOLID|REALVALLADOLID'], [3788, 0, 'SPORTING|SPGIJON|SPORTINGGIJON'], [245, 0, 'TENERIFE'],
+  [21378, 1, 'ALAVES'], [21372, 1, 'ATHCLUB|ATHLETIC|ATHLETICCLUB'], [20093, 1, 'ATMADRID|ATLETICO|ATLMADRID'], [20091, 1, 'BARCELONA'], [21145, 1, 'DEPORTIVO|DEPOR|DEPORTIVOABANCA'],
+  [21175, 1, 'DUXLOGRONO|LOGRONO|DUX'], [21376, 1, 'EIBAR'], [21154, 1, 'ESPANYOL'], [21149, 1, 'BADALONA|FCBADALONA'], [21140, 1, 'GRANADA'], [21425, 1, 'MADRIDCFF'],
+  [21128, 1, 'RMADRID|REALMADRID'], [21428, 1, 'RSOCIEDAD|REALSOCIEDAD'], [21424, 1, 'SEVILLA'], [131393, 1, 'TENERIFE|COSTAADEJETENERIFE'], [21374, 1, 'VALENCIA']
+];
+const cacheEscudo = {};
+function idEscudo(nombre) {
+  const bruto = String(nombre || '').toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  if (bruto in cacheEscudo) return cacheEscudo[bruto];
+  const fem = /\(F\)|\bFEM/.test(bruto) ? 1 : 0;
+  const n = bruto.replace(/\(F\)|\bFEMENINO\b|\bFEM\b/g, '').replace(/[^A-Z0-9]/g, '');
+  const lista = ESCUDOS.filter(e => e[1] === fem);
+  let e = n && lista.find(x => x[2].split('|').includes(n));
+  if (!e && n.length >= 5) {      // nombres algo distintos: el más largo que empiece igual
+    let largo = 0;
+    lista.forEach(x => x[2].split('|').forEach(a => { if (a.length >= 5 && (a.startsWith(n) || n.startsWith(a)) && a.length > largo) { largo = a.length; e = x; } }));
+  }
+  return (cacheEscudo[bruto] = e ? e[0] : null);
+}
+function escudo(nombre) {
+  const id = idEscudo(nombre);
+  if (id) return '<img class="escudo" src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/soccer/500/' + id + '.png&w=64&h=64" alt="" loading="lazy" referrerpolicy="no-referrer">';
+  const ini = String(nombre || '').replace(/\(F\)/i, '').replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ ]/g, ' ').trim().split(/\s+/).map(x => x[0]).join('').slice(0, 2).toUpperCase();
+  return '<span class="escudo ini">' + esc(ini || '?') + '</span>';
+}
+/** «AT.MADRID (F)» → «At.Madrid»: más corto y legible en el móvil (lo de Liga F se marca con color) */
+function nombreEq(n) { return String(n || '').replace(/\s*\(F\)/i, '').toLowerCase().replace(/(^|[\s.(\-\/])([a-záéíóúñü])/g, (m, a, b) => a + b.toUpperCase()); }
+function esLigaF(p) { return /\(F\)/i.test(p.local || '') && /\(F\)/i.test(p.visitante || ''); }
+function partidoHtml(p, i) {
+  if (!p.local && !p.visitante) return '<div class="partido' + (i === 14 ? ' pleno' : '') + '"><span class="n">' + (i === 14 ? 'P15' : i + 1) + '</span>' + eqHtml(p, i) + '</div>';
+  return '<div class="partido' + (i === 14 ? ' pleno' : '') + (esLigaF(p) ? ' fem' : '') + '" title="' + esc(p.local + ' – ' + p.visitante) + '"><span class="n">' + (i === 14 ? 'P15' : i + 1) + '</span><span class="eqs">'
+    + '<span>' + escudo(p.local) + esc(nombreEq(p.local)) + '</span><span>' + escudo(p.visitante) + esc(nombreEq(p.visitante)) + '</span></span></div>';
+}
 function toLocalInput(iso) {
   if (!iso) return '';
   const d = new Date(iso), z = n => String(n).padStart(2, '0');
@@ -883,11 +973,55 @@ function vistaJornada() {
     if (!j.cerrada && !j.anulada) html += tarjetaEnviados(j, jugs);
     const conPron = jugs.filter(g => j.pronosticos[g.id] !== undefined || g.activo);
     if (finalizada && !j.anulada) html += tarjetaPremios(j);
-    html += '<div class="card"><div class="card-cab"><h3>Pronósticos</h3><button class="btn btn-claro btn-peq" id="b-compartir">🔗 Compartir</button></div>' + barraResultados(j) + tablaBoleto(j, conPron) + leyenda(j) + botonWhatsApp(j) + '</div>';
+    html += '<div class="card"><div class="card-cab"><h3>Pronósticos</h3><button class="btn btn-claro btn-peq" id="b-compartir">🔗 Compartir</button></div>' + barraResultados(j) + bloquePronosticos(j, conPron) + botonWhatsApp(j) + '</div>';
   }
   return html;
 }
 
+function signoAcierta(v, r, i) { return !!v && !!r && (v === r || (i < 14 && /^[1X2]{2,3}$/.test(r) && r.includes(v))); }
+function bloquePronosticos(j, jugs) {
+  const modo = S.pronModo === 'partidos' ? 'partidos' : 'tabla';
+  const seg = '<div class="seg-pron" role="tablist">' + [['partidos', 'Por partido'], ['tabla', 'Tabla']].map(m =>
+    '<button role="tab" data-pronmodo="' + m[0] + '" class="' + (modo === m[0] ? 'activo' : '') + '" aria-selected="' + (modo === m[0]) + '">' + m[1] + '</button>').join('') + '</div>';
+  return seg + (modo === 'tabla' ? tablaBoleto(j, jugs) + leyenda(j) : tarjetasPartidos(j, jugs));
+}
+function tarjetasPartidos(j, jugs) {
+  const conCol = jugs.filter(g => Array.isArray(j.pronosticos[g.id]));
+  const foco = conCol.some(g => g.id === S.pronFoco) ? S.pronFoco : null;
+  const hayRes = nRes(j) > 0;
+  const pts = conCol.map(g => ({ g, n: j.aciertos && j.aciertos[g.id] !== undefined ? j.aciertos[g.id] : (puntos(j, g.id) || 0) }));
+  if (hayRes) pts.sort((a, b) => b.n - a.n);
+  const max = pts.length ? Math.max(...pts.map(x => x.n)) : 0;
+  let h = '';
+  if (conCol.length) {
+    h += '<div class="ranking-j">' + pts.map(x => '<button class="rk' + (x.g.id === foco ? ' foco' : '') + (hayRes && max > 0 && x.n === max ? ' lider' : '') + '" data-foco="' + esc(x.g.id) + '" title="' + esc(x.g.nombre) + '">'
+      + '<b>' + (hayRes ? x.n : '–') + '</b><span>' + esc(x.g.nombre) + '</span></button>').join('') + '</div>';
+    const fg = conCol.find(g => g.id === foco);
+    h += '<p class="muted pista-foco">' + (fg ? 'Resaltando a <b>' + esc(fg.nombre) + '</b> · toca otra vez para quitarlo' : (hayRes ? 'Aciertos de la jornada. ' : '') + 'Toca un jugador para resaltar sus signos') + '</p>';
+  }
+  if (j.partidos.some(esLigaF)) h += '<div class="ley-f"><i></i>Partido de Liga F</div>';
+  j.partidos.forEach((p, i) => {
+    const r = j.resultados[i];
+    const grupos = {};
+    conCol.forEach(g => { const v = j.pronosticos[g.id][i]; if (v) (grupos[v] = grupos[v] || []).push(g); });
+    const claves = i < 14 ? ['1', 'X', '2'] : Object.keys(grupos).sort((a, b) => grupos[b].length - grupos[a].length || a.localeCompare(b));
+    h += '<div class="pp' + (i === 14 ? ' pleno' : '') + (esLigaF(p) ? ' fem' : '') + '"><div class="pp-cab"><span class="pp-n">' + (i === 14 ? 'P15' : i + 1) + '</span>'
+      + '<span class="pp-eq l"><em>' + esc(nombreEq(p.local) || '—') + '</em>' + escudo(p.local) + '</span>'
+      + '<span class="pp-res' + (r ? ' si' : '') + '">' + (r ? esc(r) : esc(p.fecha || 'vs')) + '</span>'
+      + '<span class="pp-eq">' + escudo(p.visitante) + '<em>' + esc(nombreEq(p.visitante) || '—') + '</em></span></div>';
+    if (conCol.length && claves.length) {
+      h += '<div class="pp-votos' + (i === 14 ? ' p15' : '') + '">' + claves.map(k => {
+        const gs = grupos[k] || [];
+        const est = r ? (signoAcierta(k, r, i) ? ' ok' : ' ko') : '';
+        return '<div class="voto' + est + (gs.length ? '' : ' nadie') + '"><i class="barra" style="width:' + Math.round(gs.length / conCol.length * 100) + '%"></i>'
+          + '<div class="voto-cab"><b>' + esc(k) + '</b><span>' + gs.length + '</span></div><div class="voto-noms">'
+          + gs.map(g => '<span class="nom' + (g.id === foco ? ' foco' : '') + '">' + esc(g.nombre) + '</span>').join('') + '</div></div>';
+      }).join('') + '</div>';
+    }
+    h += '</div>';
+  });
+  return h;
+}
 function tablaBoleto(j, jugs) {
   const consenso = jugs.length > 1 && Object.values(j.pronosticos).some(Array.isArray);
   let h = '<div class="tabla-wrap"><table class="boleto"><thead><tr><th class="c-partido">Partido</th><th class="c-res"><div class="vertical">Resultado</div></th>';
@@ -1440,6 +1574,8 @@ function enlazar() {
   if (bw) bw.onclick = () => enviarWhatsApp(bw);
   const bc = $('#b-compartir');
   if (bc) bc.onclick = () => compartirJornada(S.jSel);
+  $('#app').querySelectorAll('[data-pronmodo]').forEach(b => b.onclick = () => { S.pronModo = b.dataset.pronmodo; render(); });
+  $('#app').querySelectorAll('[data-foco]').forEach(b => b.onclick = () => { S.pronFoco = S.pronFoco === b.dataset.foco ? null : b.dataset.foco; render(); });
   const bp = $('#b-premios');
   if (bp) bp.onclick = () => window.open('https://wa.me/?text=' + encodeURIComponent(mensajePremios(getJ(S.jSel))), '_blank');
   const bi = $('#b-instalar');
@@ -1960,7 +2096,8 @@ function pintarDirecto(r) {
   const items = ['1ª', '2ª', 'F'].map(c => {
     const ps = vivos.filter(p => p.liga === c);
     if (!ps.length) return '';
-    return '<span class="dx-liga">' + logoLiga(c) + esc((LIGAS_INFO[c] || {}).nombre || c) + '</span>'
+    const info = LIGAS_INFO[c] || {};
+    return '<span class="dx-liga" title="' + esc(info.nombre || c) + '">' + (info.logo ? logoLiga(c) : esc(c === 'F' ? 'Liga F' : (info.nombre || c))) + '</span>'
       + ps.map(p => '<span class="dx in">' + esc(p.local) + ' <span class="mar">' + esc(p.gl) + '-' + esc(p.gv) + '</span> ' + esc(p.visitante)
         + ' <span class="min">' + esc(minutoDe(p)) + '</span></span>').join('');
   }).join('');
