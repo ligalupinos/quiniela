@@ -505,7 +505,7 @@ body.navidad .titulo span{color:#ffd23f}
    Si la dejas vacía, la web funciona en MODO DEMO con datos inventados.
    ════════════════════════════════════════════════════════════════ */
 /* Versión de la web: se cambia en cada publicación para avisar a quien la tenga abierta */
-const VERSION_WEB = '2026-12-13.1';
+const VERSION_WEB = '2026-12-13.2';
 const LIGAS_INFO = {
   '1ª': { nombre: 'LALIGA EA SPORTS', logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/15.png' },
   '2ª': { nombre: 'LALIGA HYPERMOTION', logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/107.png' },
@@ -2417,12 +2417,12 @@ function aplicarTemporada() {
   setTimeout(comprobarVersion, 8000);
   setInterval(comprobarVersion, 600000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) comprobarVersion(); });
-  // Cuenta atrás y refresco periódico
+  // Cuenta atrás y refresco periódico de los datos (cada 10 minutos mientras la web está a la vista)
   setInterval(() => document.querySelectorAll('[data-cuenta]').forEach(el => { el.textContent = cuentaAtras(el.dataset.cuenta); }), 30000);
   setInterval(() => {
     if (document.hidden || $('#capa-modal').innerHTML || S.vista === 'admin') return;
     cargarDatos().then(render).catch(() => {});
-  }, 120000);
+  }, 600000);
 })();
 </script>
 </body>
