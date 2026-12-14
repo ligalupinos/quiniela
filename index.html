@@ -154,6 +154,9 @@ input,select,textarea{font:inherit}
 .curio .delta.sube{background:#e3f4e9;color:var(--ok)}
 .curio .delta.baja{background:#fbe7e4;color:#c0392b}
 .curio .delta.nuevo{background:#fff4cc;color:#8a6a00}
+.curio-liga{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px}
+.curio .dia{display:inline-block;min-width:82px;font-weight:800;color:var(--tinta)}
+.curio .dia.s{min-width:22px}
 .premios{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px}
 .premio{background:#fff;border:1px solid var(--linea);border-radius:14px;padding:10px 12px}
 .premio .ico{font-size:22px;line-height:1}
@@ -512,7 +515,7 @@ body.navidad .titulo span{color:#ffd23f}
    Si la dejas vacía, la web funciona en MODO DEMO con datos inventados.
    ════════════════════════════════════════════════════════════════ */
 /* Versión de la web: se cambia en cada publicación para avisar a quien la tenga abierta */
-const VERSION_WEB = '2026-12-14.1';
+const VERSION_WEB = '2026-12-14.2';
 const LIGAS_INFO = {
   '1ª': { nombre: 'LALIGA EA SPORTS', logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/15.png' },
   '2ª': { nombre: 'LALIGA HYPERMOTION', logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/107.png' },
@@ -1462,6 +1465,146 @@ function vistaClasificacion() {
   return sel + vistaClasificacionActual();
 }
 
+/** Curiosidades de toda la liga (debajo de la clasificación) */
+const DIAS_QUINIELA = { LUN: ['Lunes', 'los lunes'], MAR: ['Martes', 'los martes'], MIE: ['Miércoles', 'los miércoles'], JUE: ['Jueves', 'los jueves'], VIE: ['Viernes', 'los viernes'], SAB: ['Sábado', 'los sábados'], DOM: ['Domingo', 'los domingos'] };
+function diaPartido(f) {
+  const m = String(f || '').trim().toUpperCase().replace('É', 'E').replace('Á', 'A').match(/^(LUN|MAR|MIE|JUE|VIE|SAB|DOM)/);
+  return m ? m[1] : null;
+}
+function curiosidadesLiga(js, jugs) {
+  const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+  const nom = gs => esc(listaNombres(gs.map(g => g.nombre)));
+  const juega = (j, g) => Array.isArray(j.pronosticos[g.id]);
+  const terminadas = js.filter(j => nRes(j) === 15);
+  const conRes = js.filter(j => nRes(j));
+  const items = [];
+  const mejores = (lista, valor) => { const m = Math.max(...lista.map(valor)); return { m, quien: lista.filter(g => valor(g) === m) }; };
+
+  // ── Jornadas ganadas, farolillos y quién no se ha estrenado ──
+  const gan = {}, far = {};
+  jugs.forEach(g => { gan[g.id] = 0; far[g.id] = 0; });
+  terminadas.forEach(j => { const pr = premiosJornada(j); if (!pr) return; pr.mejores.forEach(x => gan[x.g.id]++); pr.peores.forEach(x => far[x.g.id]++); });
+  const jugaron = jugs.filter(g => terminadas.some(j => juega(j, g)));
+  if (jugaron.length) {
+    const mas = mejores(jugaron, g => gan[g.id]);
+    if (mas.m > 0) items.push(['🏅', 'Más jornadas ganadas', nom(mas.quien), mas.m + (mas.m === 1 ? ' jornada' : ' jornadas') + ' de ' + terminadas.length + ' (las compartidas cuentan para todos)']);
+    const conGan = jugaron.filter(g => gan[g.id] > 0);
+    if (conGan.length > 1) {
+      const menos = Math.min(...conGan.map(g => gan[g.id]));
+      if (menos < mas.m) items.push(['🐢', 'El que menos ha ganado', nom(conGan.filter(g => gan[g.id] === menos)), menos + (menos === 1 ? ' jornada' : ' jornadas') + ', contando solo a los que ya han ganado alguna']);
+    }
+    const sin = jugaron.filter(g => gan[g.id] === 0);
+    items.push(sin.length
+      ? ['🥚', 'Aún sin estrenarse', nom(sin), sin.length === 1 ? 'Todavía no ha ganado ninguna jornada' : 'Todavía no han ganado ninguna jornada']
+      : ['🎉', 'Aún sin estrenarse', 'Nadie', 'Todos han ganado ya alguna jornada']);
+    const farol = mejores(jugaron, g => far[g.id]);
+    if (farol.m > 0) items.push(['🔦', 'Más farolillos rojos', nom(farol.quien), farol.m + (farol.m === 1 ? ' vez' : ' veces') + ' el último de la jornada']);
+  }
+
+  // ── El rey de cada día (no cuenta las jornadas con horarios de plantilla repetidos) ──
+  const firma = j => j.partidos.map(p => p.fecha || '').join('|');
+  const veces = {};
+  js.forEach(j => { const f = firma(j); veces[f] = (veces[f] || 0) + 1; });
+  const porDia = {};
+  conRes.filter(j => veces[firma(j)] === 1).forEach(j => {
+    for (let i = 0; i < 14; i++) {
+      const r = j.resultados[i], d = diaPartido((j.partidos[i] || {}).fecha);
+      if (!r || !d) continue;
+      jugs.forEach(g => {
+        const p = j.pronosticos[g.id];
+        if (!Array.isArray(p) || !p[i]) return;
+        const c = (porDia[d] = porDia[d] || {})[g.id] = porDia[d][g.id] || [0, 0];
+        c[1]++; if (p[i] === r) c[0]++;
+      });
+    }
+  });
+  const reyes = ['VIE', 'SAB', 'DOM', 'LUN', 'MAR', 'MIE', 'JUE'].map(d => {
+    if (!porDia[d]) return null;
+    const cand = jugs.filter(g => porDia[d][g.id] && porDia[d][g.id][1] >= 8);
+    if (!cand.length) return null;
+    const m = mejores(cand, g => pct(...porDia[d][g.id]));
+    return { d, quien: m.quien, p: m.m };
+  }).filter(Boolean);
+  if (reyes.length) {
+    const top = reyes.reduce((a, b) => b.p > a.p ? b : a);
+    items.push(['📅', 'El rey de cada día', nom(top.quien) + ' ' + DIAS_QUINIELA[top.d][1],
+      reyes.map(x => '<span class="dia">' + DIAS_QUINIELA[x.d][0] + '</span>' + nom(x.quien) + ' · ' + x.p + '%').join('<br>')]);
+  }
+
+  // ── Lo inesperado: resultados que acertó como mucho una cuarta parte del grupo ──
+  const sorpresa = {};
+  let nSorpresas = 0;
+  jugs.forEach(g => { sorpresa[g.id] = 0; });
+  conRes.forEach(j => {
+    const jj = jugs.filter(g => juega(j, g));
+    if (jj.length < 4) return;
+    const limite = Math.max(1, Math.floor(jj.length / 4));
+    for (let i = 0; i < 14; i++) {
+      const r = j.resultados[i];
+      if (!r) continue;
+      const ac = jj.filter(g => j.pronosticos[g.id][i] === r);
+      if (ac.length && ac.length <= limite) { nSorpresas++; ac.forEach(g => sorpresa[g.id]++); }
+    }
+  });
+  const sorp = mejores(jugs, g => sorpresa[g.id]);
+  if (sorp.m > 0) items.push(['🃏', 'El rey de la sorpresa', nom(sorp.quien), 'Ha cazado ' + sorp.m + ' de ' + (nSorpresas === 1 ? 'el único resultado' : 'los ' + nSorpresas + ' resultados') + ' que casi nadie vio venir (los que acertó como mucho una cuarta parte del grupo)']);
+
+  // ── Original o del montón: cuántas veces va con lo que pone la mayoría ──
+  const conMayoria = {};
+  js.forEach(j => {
+    const jj = jugs.filter(g => juega(j, g));
+    if (jj.length < 3) return;
+    for (let i = 0; i < 14; i++) {
+      const cuenta = {};
+      jj.forEach(g => { const s = j.pronosticos[g.id][i]; if (s) cuenta[s] = (cuenta[s] || 0) + 1; });
+      const orden = Object.keys(cuenta).sort((a, b) => cuenta[b] - cuenta[a]);
+      if (!orden.length || (orden[1] && cuenta[orden[1]] === cuenta[orden[0]])) continue;   // sin mayoría clara
+      jj.forEach(g => { const c = conMayoria[g.id] = conMayoria[g.id] || [0, 0]; c[1]++; if (j.pronosticos[g.id][i] === orden[0]) c[0]++; });
+    }
+  });
+  const conDatos = jugs.filter(g => conMayoria[g.id] && conMayoria[g.id][1] >= 14);
+  if (conDatos.length >= 3) {
+    const orig = mejores(conDatos, g => -pct(...conMayoria[g.id]));
+    const greg = mejores(conDatos, g => pct(...conMayoria[g.id]));
+    items.push(['🦄', 'El más original', nom(orig.quien), 'Solo va con lo que pone la mayoría en el ' + (-orig.m) + '% de los partidos']);
+    items.push(['🐑', 'El que más va con la mayoría', nom(greg.quien), 'Pone lo mismo que la mayoría en el ' + greg.m + '% de los partidos']);
+  }
+
+  // ── Plenos y mejor jornada ──
+  const plenos = mejores(jugs, g => conRes.filter(j => plenoAcertado(j, g.id)).length);
+  if (plenos.m > 0) items.push(['🎯', 'Más plenos al 15', nom(plenos.quien), plenos.m + (plenos.m === 1 ? ' pleno acertado' : ' plenos acertados')]);
+  let tope = -1, topes = [];
+  terminadas.forEach(j => jugs.forEach(g => {
+    const p = puntos(j, g.id);
+    if (p === null) return;
+    if (p > tope) { tope = p; topes = []; }
+    if (p === tope) topes.push(esc(g.nombre) + ' (J' + j.numero + ')');
+  }));
+  if (tope > 0) items.push(['🚀', 'La mejor jornada', (topes.length > 3 ? topes.slice(0, 3).join(', ') + ' y ' + (topes.length - 3) + ' más' : listaNombres(topes)), tope + ' aciertos de 15, el récord de la temporada']);
+
+  // ── Lo que pone el grupo frente a lo que sale ──
+  const puesto = { '1': 0, 'X': 0, '2': 0 }, salido = { '1': 0, 'X': 0, '2': 0 };
+  conRes.forEach(j => {
+    for (let i = 0; i < 14; i++) {
+      const r = j.resultados[i];
+      if (!r || !(r in salido)) continue;
+      salido[r]++;
+      jugs.forEach(g => { const s = juega(j, g) ? j.pronosticos[g.id][i] : ''; if (s in puesto) puesto[s]++; });
+    }
+  });
+  const totP = puesto['1'] + puesto.X + puesto['2'], totS = salido['1'] + salido.X + salido['2'];
+  if (totP && totS) {
+    const gap = ['1', 'X', '2'].map(s => ({ s, d: pct(salido[s], totS) - pct(puesto[s], totP) })).sort((a, b) => Math.abs(b.d) - Math.abs(a.d))[0];
+    items.push(['⚖️', 'Lo que ponéis y lo que sale', gap.d > 0 ? 'Sale el ' + gap.s + ' más de lo que lo ponéis' : 'Ponéis el ' + gap.s + ' más de lo que sale',
+      ['1', 'X', '2'].map(s => '<span class="dia s">' + s + '</span>ponéis ' + pct(puesto[s], totP) + '% · sale ' + pct(salido[s], totS) + '%').join('<br>')]);
+  }
+
+  if (!items.length) return '';
+  return '<div class="card"><h3>🤓 Curiosidades de la liga</h3><div class="curio-liga">'
+    + items.map(x => '<div class="curio"><span class="ico">' + x[0] + '</span><div><small>' + x[1] + '</small><b>' + x[2] + '</b><p>' + x[3] + '</p></div></div>').join('')
+    + '</div><p class="muted" style="margin-top:10px">Con ' + terminadas.length + (terminadas.length === 1 ? ' jornada terminada' : ' jornadas terminadas') + (conRes.length > terminadas.length ? ' y la que está en juego' : '') + '. Se actualizan solas con cada resultado.</p></div>';
+}
+
 function vistaClasificacionActual() {
   const filas = clasificacion();
   const js = jornadasQueCuentan();
@@ -1496,6 +1639,7 @@ function vistaClasificacionActual() {
       + '<td class="total">' + f.total + '</td></tr>';
   });
   h += '</tbody></table></div><div class="leyenda"><span style="background:#fff3c4;padding:2px 8px;border-radius:6px;color:#7a5a00;font-weight:700">8</span> Mejor de la jornada</div></div>';
+  h += curiosidadesLiga(js.filter(j => !j.anulada), filas.map(f => f.g));
   return h;
 }
 
