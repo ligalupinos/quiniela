@@ -147,6 +147,13 @@ input,select,textarea{font:inherit}
 .curio small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--gris)}
 .curio b{display:block;font-size:16px;color:var(--tinta)}
 .curio p{margin:2px 0 0;font-size:12.5px;color:var(--gris)}
+.curio-sec{margin:14px 0 2px;font-size:12px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--gris)}
+.curio-sec:first-child{margin-top:2px}
+.curio b .escudo{width:20px;height:20px;vertical-align:-4px;margin-right:6px}
+.curio .delta{display:inline-block;margin-left:6px;font-size:11px;font-weight:800;font-style:normal;border-radius:6px;padding:1px 5px;vertical-align:2px}
+.curio .delta.sube{background:#e3f4e9;color:var(--ok)}
+.curio .delta.baja{background:#fbe7e4;color:#c0392b}
+.curio .delta.nuevo{background:#fff4cc;color:#8a6a00}
 .premios{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px}
 .premio{background:#fff;border:1px solid var(--linea);border-radius:14px;padding:10px 12px}
 .premio .ico{font-size:22px;line-height:1}
@@ -505,7 +512,7 @@ body.navidad .titulo span{color:#ffd23f}
    Si la dejas vacía, la web funciona en MODO DEMO con datos inventados.
    ════════════════════════════════════════════════════════════════ */
 /* Versión de la web: se cambia en cada publicación para avisar a quien la tenga abierta */
-const VERSION_WEB = '2026-12-13.2';
+const VERSION_WEB = '2026-12-14.1';
 const LIGAS_INFO = {
   '1ª': { nombre: 'LALIGA EA SPORTS', logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/15.png' },
   '2ª': { nombre: 'LALIGA HYPERMOTION', logo: 'https://a.espncdn.com/i/leaguelogos/soccer/500/107.png' },
@@ -649,7 +656,7 @@ function eqHtml(p, i) {
 }
 /* Escudos (imágenes de ESPN). [id de ESPN, femenino, nombres posibles sin tildes ni signos] */
 const ESCUDOS = [
-  [96, 0, 'ALAVES|DEPORTIVOALAVES'], [93, 0, 'ATHCLUB|ATHLETIC|ATHLETICCLUB|ATHBILBAO'], [1068, 0, 'ATMADRID|ATLETICO|ATLMADRID|ATLETICODEMADRID|ATLETICOMADRID'],
+  [96, 0, 'ALAVES|DEPORTIVOALAVES'], [93, 0, 'ATHCLUB|ATHLETIC|ATHLETICCLUB|ATHBILBAO|ATHLETICDEBILBAO'], [1068, 0, 'ATMADRID|ATLETICO|ATLMADRID|ATLETICODEMADRID|ATLETICOMADRID'],
   [83, 0, 'BARCELONA|FCBARCELONA'], [85, 0, 'CELTA|CELTAVIGO|RCCELTA'], [90, 0, 'DEPORTIVO|DEPOR|RCDEPORTIVO|DEPORTIVOCORUNA|DEPORTIVOLACORUNA'],
   [3751, 0, 'ELCHE'], [88, 0, 'ESPANYOL|RCDESPANYOL'], [2922, 0, 'GETAFE'], [1538, 0, 'LEVANTE'], [99, 0, 'MALAGA'], [97, 0, 'OSASUNA'],
   [87, 0, 'RACINGS|RACING|RACINGSANTANDER|RACINGSTDER'], [101, 0, 'RAYO|RAYOVALLECANO'], [244, 0, 'BETIS|RBETIS|REALBETIS'], [86, 0, 'RMADRID|REALMADRID'],
@@ -663,21 +670,38 @@ const ESCUDOS = [
   [21128, 1, 'RMADRID|REALMADRID'], [21428, 1, 'RSOCIEDAD|REALSOCIEDAD'], [21424, 1, 'SEVILLA'], [131393, 1, 'TENERIFE|COSTAADEJETENERIFE'], [21374, 1, 'VALENCIA']
 ];
 const cacheEscudo = {};
-function idEscudo(nombre) {
-  const bruto = String(nombre || '').toUpperCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  if (bruto in cacheEscudo) return cacheEscudo[bruto];
-  const fem = /\(F\)|\bFEM/.test(bruto) ? 1 : 0;
-  const n = bruto.replace(/\(F\)|\bFEMENINO\b|\bFEM\b/g, '').replace(/[^A-Z0-9]/g, '');
+function esNombreFem(n) { return /\(F(\)|$)|\bFEM/i.test(String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')); }
+function idEscudo(nombre, femForzado) {
+  const bruto = String(nombre || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const fem = femForzado === undefined ? (esNombreFem(bruto) ? 1 : 0) : (femForzado ? 1 : 0);
+  const clave = bruto + '|' + fem;
+  if (clave in cacheEscudo) return cacheEscudo[clave];
+  const n = bruto.replace(/\(F\)?|\bFEMENINO\b|\bFEM\b/g, '').replace(/[^A-Z0-9]/g, '');
   const lista = ESCUDOS.filter(e => e[1] === fem);
   let e = n && lista.find(x => x[2].split('|').includes(n));
   if (!e && n.length >= 5) {      // nombres algo distintos: el más largo que empiece igual
     let largo = 0;
     lista.forEach(x => x[2].split('|').forEach(a => { if (a.length >= 5 && (a.startsWith(n) || n.startsWith(a)) && a.length > largo) { largo = a.length; e = x; } }));
   }
-  return (cacheEscudo[bruto] = e ? e[0] : null);
+  return (cacheEscudo[clave] = e ? e[0] : null);
 }
-function escudo(nombre) {
-  const id = idEscudo(nombre);
+/** Nombre «oficial» de cada equipo con escudo, para no repetir el mismo equipo escrito de varias formas */
+const NOMBRES_EQUIPO = { 96: 'Alavés', 93: 'Athletic Club', 1068: 'Atlético de Madrid', 83: 'Barcelona', 85: 'Celta', 90: 'Deportivo', 3751: 'Elche', 88: 'Espanyol',
+  2922: 'Getafe', 1538: 'Levante', 99: 'Málaga', 97: 'Osasuna', 87: 'Racing', 101: 'Rayo Vallecano', 244: 'Betis', 86: 'Real Madrid', 89: 'Real Sociedad', 243: 'Sevilla',
+  94: 'Valencia', 102: 'Villarreal', 2737: 'Albacete', 6832: 'Almería', 12597: 'Burgos', 11487: 'Sabadell', 4438: 'Castellón', 5404: 'Ceuta', 3842: 'Cádiz', 8447: 'Córdoba',
+  3752: 'Eibar', 7320: 'Eldense', 20179: 'Andorra', 9812: 'Girona', 3747: 'Granada', 98: 'Las Palmas', 17534: 'Leganés', 84: 'Mallorca', 131858: 'Celta Fortuna',
+  92: 'Real Oviedo', 20983: 'Real Sociedad B', 95: 'Valladolid', 3788: 'Sporting', 245: 'Tenerife', 21378: 'Alavés', 21372: 'Athletic Club', 20093: 'Atlético de Madrid',
+  20091: 'Barcelona', 21145: 'Deportivo', 21175: 'Dux Logroño', 21376: 'Eibar', 21154: 'Espanyol', 21149: 'Badalona', 21140: 'Granada', 21425: 'Madrid CFF',
+  21128: 'Real Madrid', 21428: 'Real Sociedad', 21424: 'Sevilla', 131393: 'Tenerife', 21374: 'Valencia' };
+/** Clave única de un equipo aunque venga escrito distinto según la jornada («ATH.CLUB», «Athletic de Bilbao»…) */
+function equipoUnico(nombre, fem) {
+  const id = idEscudo(nombre, fem);
+  if (id) return { clave: 'e' + id, nombre: NOMBRES_EQUIPO[id] + (fem ? ' (F)' : ''), escudo: escudo(nombre, fem) };
+  const limpio = String(nombre || '').replace(/\s*\(F\)?|\s*\bfem(enino)?\b\.?/ig, '').trim();
+  return { clave: (fem ? 'F:' : '') + limpio.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z0-9]/g, ''), nombre: nombreEq(limpio) + (fem ? ' (F)' : ''), escudo: escudo(nombre, fem) };
+}
+function escudo(nombre, fem) {
+  const id = idEscudo(nombre, fem);
   if (id) return '<img class="escudo" src="https://a.espncdn.com/combiner/i?img=/i/teamlogos/soccer/500/' + id + '.png&w=64&h=64" alt="" loading="lazy" referrerpolicy="no-referrer">';
   const ini = String(nombre || '').replace(/\(F\)/i, '').replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ ]/g, ' ').trim().split(/\s+/).map(x => x[0]).join('').slice(0, 2).toUpperCase();
   return '<span class="escudo ini">' + esc(ini || '?') + '</span>';
@@ -851,64 +875,135 @@ function misJornadasHtml(id, js, jugs) {
     + '<p class="muted">Toca una jornada para ver su boleto.</p>';
 }
 
-/** Datos curiosos del jugador sacados de todas sus jornadas */
-function curiosidadesHtml(id, js, jugs) {
-  const items = [];
-  const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
-  // Acierto según el signo que pone
-  const porSigno = { '1': [0, 0], 'X': [0, 0], '2': [0, 0] };
-  // Equipos: aciertos en los partidos de cada equipo
-  const equipos = {};
-  // Racha de partidos seguidos acertados
-  let racha = 0, mejorRacha = 0;
-  // Solo, contra todos
-  let solo = 0, unicoFallo = 0;
-  // Coincidencia con cada rival
-  const coinc = {};
+/** Números de la temporada de un jugador (para las curiosidades) */
+function statsCurio(id, js, jugs) {
+  const st = { porSigno: { '1': [0, 0], 'X': [0, 0], '2': [0, 0] }, equipos: {}, mejorRacha: 0, solo: 0, unicoFallo: 0, coinc: {} };
+  let racha = 0;
   js.forEach(j => {
     const mio = j.pronosticos[id];
     if (!Array.isArray(mio)) return;
     for (let i = 0; i < 14; i++) {
       const r = j.resultados[i], s = mio[i];
-      jugs.forEach(o => { if (o.id === id) return; const su = j.pronosticos[o.id]; if (Array.isArray(su) && su[i]) { const c = coinc[o.id] = coinc[o.id] || [0, 0]; c[1]++; if (su[i] === s) c[0]++; } });
-      if (!r || !porSigno[s]) continue;
+      jugs.forEach(o => { if (o.id === id) return; const su = j.pronosticos[o.id]; if (Array.isArray(su) && su[i]) { const c = st.coinc[o.id] = st.coinc[o.id] || [0, 0]; c[1]++; if (su[i] === s) c[0]++; } });
+      if (!r || !st.porSigno[s]) continue;
       const ok = s === r;
-      porSigno[s][1]++; if (ok) porSigno[s][0]++;
+      st.porSigno[s][1]++; if (ok) st.porSigno[s][0]++;
       const pt = j.partidos[i] || {};
-      [pt.local, pt.visitante].forEach(eq => { if (!eq) return; const e = equipos[eq] = equipos[eq] || [0, 0]; e[1]++; if (ok) e[0]++; });
-      if (ok) { racha++; mejorRacha = Math.max(mejorRacha, racha); } else racha = 0;
+      const fem = esNombreFem(pt.local) || esNombreFem(pt.visitante);
+      [pt.local, pt.visitante].forEach(eq => {
+        if (!eq) return;
+        const u = equipoUnico(eq, fem);
+        const e = st.equipos[u.clave] = st.equipos[u.clave] || { n: 0, ok: 0, nombre: u.nombre, escudo: u.escudo };
+        e.n++; if (ok) e.ok++;
+      });
+      if (ok) { racha++; st.mejorRacha = Math.max(st.mejorRacha, racha); } else racha = 0;
       const otros = jugs.filter(o => o.id !== id && Array.isArray(j.pronosticos[o.id]));
       if (otros.length) {
         const aciertanOtros = otros.filter(o => j.pronosticos[o.id][i] === r).length;
-        if (ok && aciertanOtros === 0) solo++;
-        if (!ok && aciertanOtros === otros.length) unicoFallo++;
+        if (ok && aciertanOtros === 0) st.solo++;
+        if (!ok && aciertanOtros === otros.length) st.unicoFallo++;
       }
     }
   });
-  const signos = ['1', 'X', '2'].filter(k => porSigno[k][1] >= 5);
-  if (signos.length) {
-    const mejor = signos.reduce((a, b) => pct(...porSigno[b]) > pct(...porSigno[a]) ? b : a);
-    items.push(['🎲', 'Tu signo de la suerte', 'El ' + mejor, 'Cuando lo pones aciertas el ' + pct(...porSigno[mejor]) + '% (' + signos.map(k => k + ': ' + pct(...porSigno[k]) + '%').join(' · ') + ')']);
-  }
-  const eqs = Object.keys(equipos).filter(e => equipos[e][1] >= 3);
+  const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+  const signos = ['1', 'X', '2'].filter(k => st.porSigno[k][1] >= 5);
+  st.signo = signos.length ? signos.reduce((a, b) => pct(...st.porSigno[b]) > pct(...st.porSigno[a]) ? b : a) : null;
+  st.signos = signos;
+  // Talismán y gafe: solo equipos con 5 partidos o más
+  const eqs = Object.keys(st.equipos).filter(k => st.equipos[k].n >= 5);
   if (eqs.length >= 2) {
-    const orden = eqs.slice().sort((a, b) => pct(...equipos[b]) - pct(...equipos[a]) || equipos[b][1] - equipos[a][1]);
-    const t = orden[0], m = orden[orden.length - 1];
-    items.push(['🍀', 'Equipo talismán', esc(t), 'Aciertas el ' + pct(...equipos[t]) + '% de sus partidos (' + equipos[t][0] + ' de ' + equipos[t][1] + ')']);
-    items.push(['🙈', 'Equipo gafe', esc(m), 'Solo aciertas el ' + pct(...equipos[m]) + '% de sus partidos (' + equipos[m][0] + ' de ' + equipos[m][1] + ')']);
+    const p = k => st.equipos[k].ok / st.equipos[k].n;
+    const orden = eqs.slice().sort((a, b) => p(b) - p(a) || st.equipos[b].n - st.equipos[a].n);
+    st.talisman = orden[0];
+    st.gafe = orden.slice().sort((a, b) => p(a) - p(b) || st.equipos[b].n - st.equipos[a].n)[0];
   }
-  items.push(['🔥', 'Mejor racha', mejorRacha + ' aciertos seguidos', 'Partido tras partido, sin fallar ninguno']);
-  items.push(['🔮', 'Aciertos en solitario', solo, solo === 1 ? 'Partido que solo acertaste tú' : 'Partidos que solo acertaste tú']);
-  items.push(['🤦', 'Fallos en solitario', unicoFallo, unicoFallo === 1 ? 'Partido que acertaron todos menos tú' : 'Partidos que acertaron todos menos tú']);
-  const rivales = Object.keys(coinc).filter(k => coinc[k][1] >= 14);
+  const rivales = Object.keys(st.coinc).filter(k => st.coinc[k][1] >= 14);
   if (rivales.length >= 2) {
-    const nombre = k => (jugs.find(o => o.id === k) || {}).nombre || '';
-    const orden = rivales.slice().sort((a, b) => pct(...coinc[b]) - pct(...coinc[a]));
-    const a = orden[0], z = orden[orden.length - 1];
-    items.push(['👯', 'Tu alma gemela', esc(nombre(a)), 'Pone lo mismo que tú en el ' + pct(...coinc[a]) + '% de los partidos']);
-    items.push(['🙃', 'Tu polo opuesto', esc(nombre(z)), 'Solo coincidís en el ' + pct(...coinc[z]) + '% de los partidos']);
+    const orden = rivales.slice().sort((a, b) => pct(...st.coinc[b]) - pct(...st.coinc[a]));
+    st.gemela = orden[0]; st.opuesto = orden[orden.length - 1];
   }
-  return '<div class="curiosidades">' + items.map(x => '<div class="curio"><span class="ico">' + x[0] + '</span><div><small>' + x[1] + '</small><b>' + x[2] + '</b><p>' + x[3] + '</p></div></div>').join('') + '</div>';
+  return st;
+}
+
+/** Datos curiosos del jugador: lo de la última jornada y lo de toda la temporada (con lo que ha cambiado) */
+function curiosidadesHtml(id, js, jugs) {
+  const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+  const nombre = k => (jugs.find(o => o.id === k) || {}).nombre || '';
+  const tarjeta = x => '<div class="curio"><span class="ico">' + x[0] + '</span><div><small>' + x[1] + '</small><b>' + x[2] + '</b><p>' + x[3] + '</p></div></div>';
+  const ultima = js[js.length - 1];
+  const previas = js.slice(0, -1);
+  let h = '';
+  // ── La última jornada ──
+  if (ultima) {
+    const enJuego = nRes(ultima) < 15;
+    h += '<h4 class="curio-sec">En la J' + ultima.numero + (enJuego ? ' · en juego' : '') + '</h4>';
+    const mio = ultima.pronosticos[id];
+    if (!Array.isArray(mio)) h += '<p class="muted">No jugaste esta jornada.</p>';
+    else {
+      const items = [];
+      const p = puntos(ultima, id);
+      const ps = jugs.map(o => puntos(ultima, o.id)).filter(v => v !== null);
+      const media = ps.reduce((a, b) => a + b, 0) / ps.length;
+      const puesto = 1 + ps.filter(v => v > p).length;
+      const dif = p - media;
+      items.push(['📊', 'Tus aciertos', p + ' de ' + nRes(ultima), (Math.abs(dif) < 0.05 ? 'Justo en la media del grupo' : (dif > 0 ? '+' : '−') + Math.abs(dif).toFixed(1).replace('.', ',') + ' respecto a la media del grupo') + ' · ' + puesto + 'º de ' + ps.length + (puesto === 1 && !enJuego ? ' 🏅' : '')]);
+      const otros = jugs.filter(o => o.id !== id && Array.isArray(ultima.pronosticos[o.id]));
+      const soloTu = [], gordos = [];
+      for (let i = 0; i < 14; i++) {
+        const r = ultima.resultados[i];
+        if (!r || !otros.length) continue;
+        const aciertanOtros = otros.filter(o => ultima.pronosticos[o.id][i] === r).length;
+        const pt = ultima.partidos[i] || {};
+        const txt = nombreEq(pt.local) + ' – ' + nombreEq(pt.visitante);
+        if (mio[i] === r && aciertanOtros === 0) soloTu.push(txt + ' (' + esc(r) + ')');
+        if (mio[i] !== r && aciertanOtros >= Math.ceil(otros.length / 2)) gordos.push({ txt, r, n: aciertanOtros, i });
+      }
+      if (soloTu.length) items.push(['🔮', soloTu.length === 1 ? 'Solo lo acertaste tú' : 'Solo los acertaste tú', soloTu.length === 1 ? esc(soloTu[0]) : soloTu.length + ' partidos', soloTu.length === 1 ? 'Nadie más del grupo dio con este resultado' : esc(soloTu.join(' · '))]);
+      if (gordos.length) {
+        const g = gordos.sort((a, b) => b.n - a.n)[0];
+        items.push(['🤦', 'Tu fallo más gordo', esc(g.txt), 'Salió ' + esc(g.r) + ' y lo acertaron ' + g.n + ' de ' + otros.length + ' (tú pusiste ' + esc(mio[g.i] || '—') + ')']);
+      }
+      if (ultima.resultados[14]) items.push(plenoAcertado(ultima, id) ? ['🎯', 'Pleno al 15', '¡Acertado!', 'Salió ' + esc(ultima.resultados[14]) + ', como pusiste'] : ['🎯', 'Pleno al 15', 'Esta vez no', 'Salió ' + esc(ultima.resultados[14]) + ' y tú pusiste ' + esc(mio[14] || '—')]);
+      h += items.map(tarjeta).join('');
+    }
+  }
+  // ── Toda la temporada, con lo que ha cambiado desde la jornada anterior ──
+  const st = statsCurio(id, js, jugs);
+  const ant = previas.length ? statsCurio(id, previas, jugs) : null;
+  const delta = (ahora, antes, unidad) => {
+    if (antes === null || antes === undefined || ahora === antes) return '';
+    const d = ahora - antes;
+    return '<em class="delta ' + (d > 0 ? 'sube' : 'baja') + '">' + (d > 0 ? '▲ ' : '▼ ') + Math.abs(d) + (unidad || '') + '</em>';
+  };
+  const nuevo = (ahora, antes) => ant && antes !== ahora ? '<em class="delta nuevo">nuevo</em>' : '';
+  const items = [];
+  if (st.signo) {
+    const s = st.signo, p = pct(...st.porSigno[s]);
+    const marca = ant && ant.signo === s ? delta(p, pct(...ant.porSigno[s]), ' %') : nuevo(s, ant && ant.signo);
+    items.push(['🎲', 'Tu signo de la suerte', 'El ' + s + marca, 'Cuando lo pones aciertas el ' + p + '% (' + st.signos.map(k => k + ': ' + pct(...st.porSigno[k]) + '%').join(' · ') + ')']);
+  }
+  ['talisman', 'gafe'].forEach(tipo => {
+    const k = st[tipo];
+    if (!k) return;
+    const e = st.equipos[k], p = pct(e.ok, e.n);
+    const marca = ant && ant[tipo] === k ? delta(p, pct(ant.equipos[k].ok, ant.equipos[k].n), ' %') : nuevo(k, ant && ant[tipo]);
+    items.push(tipo === 'talisman'
+      ? ['🍀', 'Equipo talismán', e.escudo + esc(e.nombre) + marca, 'Aciertas el ' + p + '% de sus partidos (' + e.ok + ' de ' + e.n + ')']
+      : ['🙈', 'Equipo gafe', e.escudo + esc(e.nombre) + marca, 'Solo aciertas el ' + p + '% de sus partidos (' + e.ok + ' de ' + e.n + ')']);
+  });
+  items.push(['🔥', 'Mejor racha', st.mejorRacha + ' aciertos seguidos' + delta(st.mejorRacha, ant && ant.mejorRacha), 'Partido tras partido, sin fallar ninguno']);
+  items.push(['🔮', 'Aciertos en solitario', st.solo + delta(st.solo, ant && ant.solo), st.solo === 1 ? 'Partido que solo acertaste tú' : 'Partidos que solo acertaste tú']);
+  items.push(['🤦', 'Fallos en solitario', st.unicoFallo + delta(st.unicoFallo, ant && ant.unicoFallo), st.unicoFallo === 1 ? 'Partido que acertaron todos menos tú' : 'Partidos que acertaron todos menos tú']);
+  [['gemela', '👯', 'Tu alma gemela', 'Pone lo mismo que tú en el ', '% de los partidos'], ['opuesto', '🙃', 'Tu polo opuesto', 'Solo coincidís en el ', '% de los partidos']].forEach(([tipo, ico, tit, a, b]) => {
+    const k = st[tipo];
+    if (!k) return;
+    const p = pct(...st.coinc[k]);
+    const marca = ant && ant[tipo] === k ? delta(p, pct(...ant.coinc[k]), ' %') : nuevo(k, ant && ant[tipo]);
+    items.push([ico, tit, esc(nombre(k)) + marca, a + p + b]);
+  });
+  h += '<h4 class="curio-sec">Toda la temporada</h4>' + items.map(tarjeta).join('');
+  if (ant) h += '<p class="muted" style="margin-top:8px">Las flechas comparan con cómo ibas antes de la J' + ultima.numero + '.</p>';
+  return '<div class="curiosidades">' + h + '</div>';
 }
 
 $('#nav').addEventListener('click', e => {
